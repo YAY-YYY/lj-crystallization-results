@@ -1,0 +1,7 @@
+'LayerTV.no_recurrent_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.layer_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.remote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.density_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.stack_budget' depends on axioms: [propext, Classical.choice, Quot.sound]

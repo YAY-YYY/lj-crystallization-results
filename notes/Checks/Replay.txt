@@ -1,0 +1,150 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Lean/Sharp 0 Try this: ring_nf
+'RingsLJ.threeCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingsLJ.twoCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.ringEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.monodromy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.orbit_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.full_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Lean/LayerTV 0 'LayerTV.no_recurrent_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.variation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.layer_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.remote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.density_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LayerTV.stack_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checks/CheckFull 0 LJ.two_site_hcp_explicit :
+  ∃! p,
+    ∀ (C : LJ.Cell),
+      (LJ.H p.1 p.2).energy ≤ C.energy ∧
+        (C.energy = (LJ.H p.1 p.2).energy ↔ ∃ g, ⇑g '' C.points = (LJ.H p.1 p.2).points)
+LJ.two_site_points_explicit :
+  ∃! p,
+    0 < p.1 ∧
+      0 < p.2 ∧
+        ∀ (X : Set LJ.E),
+          LJ.IsTwoSite X →
+            ∀ x ∈ X,
+              (Summable fun y => LJ.lj (dist (↑y) x)) ∧
+                LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ≤ LJ.energyAt X x ∧
+                  (LJ.energyAt X x = LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)
+LJ.minimum_unique : ∃! p, LJ.LeastHCP p.1 p.2
+LJ.arbitrary_periodic :
+  ∃! p,
+    0 < p.1 ∧
+      0 < p.2 ∧
+        ∀ (X : Set LJ.E),
+          LJ.PeriodicAtMostTwo X →
+            ∀ x ∈ X,
+              (Summable fun y => LJ.lj (dist (↑y) x)) ∧
+                LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ≤ LJ.energyAt X x ∧
+                  (LJ.energyAt X x = LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)
+LJ.hcp_minimizers :
+  ∃ p,
+    (∀ (q : ℝ × ℝ), LJ.LeastHCP q.1 q.2 ↔ q = p) ∧
+      LJ.Enclosure p.1 p.2 ∧
+        LJ.ExactlyTwo (LJ.HCPSet p.1 p.2) ∧ ∀ (X : Set LJ.E), LJ.Minimizes X ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2
+LJ.classify_minimizers :
+  ∃ p,
+    (∀ (q : ℝ × ℝ), LJ.LeastHCP q.1 q.2 ↔ q = p) ∧
+      LJ.Minimizes (LJ.HCPSet p.1 p.2) ∧
+        LJ.Enclosure p.1 p.2 ∧ ∀ (X : Set LJ.E), LJ.IsTwoSite X → (LJ.Minimizes X ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)
+LJ.theorem_one :
+  ∃! p,
+    (0 < p.1 ∧
+        0 < p.2 ∧
+          ∀ (X : Set LJ.E),
+            LJ.IsTwoSite X →
+              ∀ x ∈ X,
+                (Summable fun y => LJ.lj (dist (↑y) x)) ∧
+                  LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ≤ LJ.energyAt X x ∧
+                    (LJ.energyAt X x = LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)) ∧
+      p.2 ∈ Set.Icc (816381652103 / 10 ^ 12) (816381652897 / 10 ^ 12) ∧
+        LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ∈ Set.Icc (-(8611070463120040 / 10 ^ 15)) (-(8611070455762281 / 10 ^ 15))
+def LJ.Enclosure : ℝ → ℝ → Prop :=
+fun a h =>
+  a ∈ Set.Icc (97127385934 / 10 ^ 11) (97127385938 / 10 ^ 11) ∧
+    h ∈ Set.Icc (81638165246 / 10 ^ 11) (81638165248 / 10 ^ 11) ∧
+      LJ.energyAt (LJ.HCPSet a h) 0 ∈ Set.Icc (-(861107045939 / 10 ^ 11)) (-(861107045935 / 10 ^ 11))
+'LJ.two_site_hcp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_hcp_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_points_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.IsBravais.two_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.bravais_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.IsTwoSite.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.IsTwoSite.has_pair_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.minimum_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.classify_minimizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Ewald.values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.hcp_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_hcp_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.periodic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.minimizers_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.primitive_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.arbitrary_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.hcp_minimizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checks/Check9 0 LJ.Stability.P9.unconditional_upper_bound_explicit :
+  sSup
+      {z |
+        ∃ X,
+          X.Nonempty ∧
+            z = -((∑ x ∈ X, ∑ y ∈ X, if x = y then 0 else 1 / ‖x - y‖ ^ 12 - 2 / ‖x - y‖ ^ 6) / 2) / ↑X.card} <
+    8.874620143434042
+LJ.Stability.P9.stability_constant_le :
+  LJ.Stability.B ≤ 1774924028686808322153834752203779694327509898611 / 200000000000000000000000000000000000000000000000
+LJ.Stability.P9.energy_density_lower_bound : -8.874620143434042 < sInf LJ.Stability.densities
+'LJ.Stability.P9.energy_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.energy_lower_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.stability_levels_bddAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.stability_constant_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.stability_constant_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.unconditional_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.unconditional_upper_bound_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.inf_energy_per_particle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.energy_density_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.bound_20261227' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.single_scale_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.fifth_round_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.bound_20261226' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.blend_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.reduce_to_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.C7.gram_sound' depends on axioms: [propext, Quot.sound]
+'LJ.C7.paid_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Double.Permit.across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Price8.budget_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.first_clearance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bond.Refined.Cert.table_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.reduce_to_sep763' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Smaller.Sound.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Smaller.Witness.samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.P9.crown_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Price9.spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Price9.checked_rows' depends on axioms: [propext, Quot.sound]
+'LJ.Price9.radial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Price9.price_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Price9.accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Price9.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Price9.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Lean/Bulk 0 'LJ.Stability.Bulk.bulk_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.local_crystallization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.replace_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.strict_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.eventual_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.finite_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.one_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.marginal_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Stability.Bulk.rare_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS 5 files, 79 axiom reports

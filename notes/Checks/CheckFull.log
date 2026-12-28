@@ -1,0 +1,73 @@
+LJ.two_site_hcp_explicit :
+  ∃! p,
+    ∀ (C : LJ.Cell),
+      (LJ.H p.1 p.2).energy ≤ C.energy ∧
+        (C.energy = (LJ.H p.1 p.2).energy ↔ ∃ g, ⇑g '' C.points = (LJ.H p.1 p.2).points)
+LJ.two_site_points_explicit :
+  ∃! p,
+    0 < p.1 ∧
+      0 < p.2 ∧
+        ∀ (X : Set LJ.E),
+          LJ.IsTwoSite X →
+            ∀ x ∈ X,
+              (Summable fun y => LJ.lj (dist (↑y) x)) ∧
+                LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ≤ LJ.energyAt X x ∧
+                  (LJ.energyAt X x = LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)
+LJ.minimum_unique : ∃! p, LJ.LeastHCP p.1 p.2
+LJ.arbitrary_periodic :
+  ∃! p,
+    0 < p.1 ∧
+      0 < p.2 ∧
+        ∀ (X : Set LJ.E),
+          LJ.PeriodicAtMostTwo X →
+            ∀ x ∈ X,
+              (Summable fun y => LJ.lj (dist (↑y) x)) ∧
+                LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ≤ LJ.energyAt X x ∧
+                  (LJ.energyAt X x = LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)
+LJ.hcp_minimizers :
+  ∃ p,
+    (∀ (q : ℝ × ℝ), LJ.LeastHCP q.1 q.2 ↔ q = p) ∧
+      LJ.Enclosure p.1 p.2 ∧
+        LJ.ExactlyTwo (LJ.HCPSet p.1 p.2) ∧ ∀ (X : Set LJ.E), LJ.Minimizes X ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2
+LJ.classify_minimizers :
+  ∃ p,
+    (∀ (q : ℝ × ℝ), LJ.LeastHCP q.1 q.2 ↔ q = p) ∧
+      LJ.Minimizes (LJ.HCPSet p.1 p.2) ∧
+        LJ.Enclosure p.1 p.2 ∧ ∀ (X : Set LJ.E), LJ.IsTwoSite X → (LJ.Minimizes X ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)
+LJ.theorem_one :
+  ∃! p,
+    (0 < p.1 ∧
+        0 < p.2 ∧
+          ∀ (X : Set LJ.E),
+            LJ.IsTwoSite X →
+              ∀ x ∈ X,
+                (Summable fun y => LJ.lj (dist (↑y) x)) ∧
+                  LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ≤ LJ.energyAt X x ∧
+                    (LJ.energyAt X x = LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ↔ ∃ g, ⇑g '' X = LJ.HCPSet p.1 p.2)) ∧
+      p.2 ∈ Set.Icc (816381652103 / 10 ^ 12) (816381652897 / 10 ^ 12) ∧
+        LJ.energyAt (LJ.HCPSet p.1 p.2) 0 ∈ Set.Icc (-(8611070463120040 / 10 ^ 15)) (-(8611070455762281 / 10 ^ 15))
+def LJ.Enclosure : ℝ → ℝ → Prop :=
+fun a h =>
+  a ∈ Set.Icc (97127385934 / 10 ^ 11) (97127385938 / 10 ^ 11) ∧
+    h ∈ Set.Icc (81638165246 / 10 ^ 11) (81638165248 / 10 ^ 11) ∧
+      LJ.energyAt (LJ.HCPSet a h) 0 ∈ Set.Icc (-(861107045939 / 10 ^ 11)) (-(861107045935 / 10 ^ 11))
+'LJ.two_site_hcp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_hcp_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_points_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.IsBravais.two_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.bravais_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.IsTwoSite.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.IsTwoSite.has_pair_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.minimum_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.classify_minimizers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.Ewald.values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.hcp_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.two_site_hcp_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.periodic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.minimizers_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.primitive_minimizer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.arbitrary_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LJ.hcp_minimizers' depends on axioms: [propext, Classical.choice, Quot.sound]

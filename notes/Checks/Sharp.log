@@ -1,0 +1,11 @@
+Try this: ring_nf
+'RingsLJ.threeCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingsLJ.twoCycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.ringEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.monodromy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.orbit_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RingExample.full_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]

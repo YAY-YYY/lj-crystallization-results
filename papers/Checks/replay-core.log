@@ -1,0 +1,189 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Package cache lean-two-site/.lake/packages
+LJ.IntPoly checked 30 others 48 ms 5
+LJ.Model checked 1 others 0 ms 0
+LJ.Sign checked 48 others 19 ms 158
+LJ.Sphere checked 23 others 7 ms 407
+LJ.Radial checked 16 others 0 ms 425
+LJ.Sinc checked 16 others 0 ms 307
+LJ.Laplace checked 18 others 5 ms 358
+LJ.IntegralKernel checked 31 others 11 ms 128
+REPLAY OK 8 modules 183 declarations
+LJ.Residual checked 11 others 3 ms 164
+LJ.Finite checked 18 others 2 ms 126
+LJ.Cyclic checked 9 others 0 ms 40
+LJ.SepMin checked 20 others 0 ms 240
+LJ.SepTrap checked 10 others 0 ms 84
+LJ.SepForce checked 13 others 0 ms 335
+LJ.SepShort checked 34 others 4 ms 226
+LJ.SepPay checked 18 others 4 ms 396
+LJ.SepReduce checked 15 others 0 ms 155
+LJ.SepCount checked 3 others 0 ms 147
+LJ.SepTail checked 16 others 0 ms 339
+LJ.Double.Ball checked 8 others 0 ms 108
+LJ.SepBlich checked 22 others 8 ms 290
+LJ.Edge.CircleValue checked 24 others 0 ms 105
+LJ.Edge.CircleGeometry checked 33 others 2 ms 550
+LJ.Edge.Circle checked 9 others 0 ms 150
+LJ.Edge.GainSupport checked 20 others 0 ms 227
+LJ.Edge.GainPair checked 14 others 2 ms 474
+LJ.Edge.GainWeighted checked 9 others 0 ms 332
+LJ.Edge.GainCheck checked 7 others 5 ms 87
+LJ.Edge.GainRow checked 31 others 12 ms 70
+LJ.Edge.GainTable checked 26 others 16 ms 38
+LJ.Edge.GainMeasure checked 8 others 9 ms 61
+LJ.Edge.GainAverage checked 16 others 0 ms 226
+LJ.Edge.GainSeven checked 3 others 129 ms 305
+LJ.Edge.Gain checked 11 others 0 ms 542
+LJ.Double.Payment checked 19 others 0 ms 194
+LJ.Double.Many checked 4 others 0 ms 214
+LJ.Double.Two checked 5 others 0 ms 212
+LJ.Double.Pair checked 5 others 0 ms 229
+LJ.Double.Average checked 13 others 0 ms 132
+LJ.Double.Spacing checked 17 others 0 ms 137
+LJ.Double.Caps checked 6 others 0 ms 142
+LJ.Bits checked 17 others 4 ms 264
+LJ.Digits checked 10 others 0 ms 514
+LJ.Pack checked 75 others 50 ms 128
+LJ.Pos checked 10 others 3 ms 57
+LJ.Cells checked 89 others 26 ms 269
+LJ.Clip checked 14 others 14 ms 64
+LJ.Horner checked 104 others 27 ms 140
+LJ.Inner checked 34 others 12 ms 104
+LJ.Outer checked 28 others 10 ms 75
+LJ.Mesh checked 39 others 37 ms 192
+LJ.Edge.Tensor checked 86 others 25 ms 234
+LJ.Edge.Average checked 44 others 2 ms 221
+LJ.Edge.Height checked 11 others 0 ms 122
+LJ.Edge.Taylor checked 30 others 13 ms 297
+LJ.Edge.Slope checked 17 others 26 ms 184
+LJ.Edge.Arc checked 12 others 0 ms 162
+LJ.Edge.Panel checked 14 others 10 ms 142
+LJ.Edge.Budget checked 42 others 47 ms 104
+LJ.Binomial checked 12 others 0 ms 124
+LJ.Spin checked 39 others 0 ms 453
+LJ.Zonal checked 16 others 0 ms 140
+LJ.Star checked 46 others 20 ms 224
+LJ.Modes checked 55 others 22 ms 155
+LJ.Locate checked 18 others 3 ms 95
+LJ.Arm checked 10 others 2 ms 49
+LJ.Tangent checked 10 others 0 ms 78
+LJ.Triangle checked 23 others 0 ms 80
+LJ.Synthesis checked 7 others 0 ms 61
+LJ.Dilate checked 5 others 8 ms 1190
+LJ.Edge.Price checked 21 others 2 ms 87
+LJ.Edge.Ledger checked 47 others 2 ms 272
+LJ.Edge.Frame checked 60 others 7 ms 198
+LJ.Edge.RampBase checked 65 others 20 ms 97
+LJ.Edge.RampAffine checked 19 others 8 ms 149
+LJ.Edge.Ramp checked 32 others 22 ms 93
+LJ.Edge.Charges checked 64 others 44 ms 229
+LJ.Edge.Supply checked 15 others 0 ms 178
+LJ.Edge.Plan checked 71 others 29 ms 65
+LJ.Double.Stair checked 41 others 15 ms 95
+LJ.Double.Count checked 12 others 7 ms 183
+LJ.Double.Bound checked 16 others 9 ms 33
+LJ.Double.Permit checked 19 others 0 ms 96
+LJ.Double.Collect checked 9 others 0 ms 59
+LJ.Edge.Discount checked 15 others 16 ms 157
+LJ.Double.Oriented checked 9 others 4 ms 161
+LJ.Double.Across checked 15 others 0 ms 69
+LJ.Double.Global checked 8 others 0 ms 75
+LJ.Double.Price checked 15 others 0 ms 46
+LJ.Q.Shape checked 30 others 7 ms 77
+LJ.Q.Interior checked 25 others 18 ms 61
+LJ.Q.Exterior checked 19 others 7 ms 48
+LJ.Q.Panel checked 6 others 4 ms 101
+LJ.Q.Ledger checked 28 others 2 ms 223
+LJ.Match checked 8 others 7 ms 2
+LJ.Q.Transform checked 24 others 6 ms 352
+REPLAY OK 88 modules 2087 declarations
+LJ.Q.Arm checked 9 others 0 ms 56
+REPLAY OK 1 modules 9 declarations
+LJ.Q.Approved checked 21 others 0 ms 153
+REPLAY OK 1 modules 21 declarations
+LJ.Charge checked 33 others 18 ms 124
+LJ.Uni checked 29 others 28 ms 101
+LJ.Axis checked 61 others 4 ms 246
+LJ.Cover checked 24 others 6 ms 53
+LJ.SepClip checked 27 others 2 ms 250
+LJ.SepMoments checked 21 others 15 ms 202
+LJ.SepUniform checked 14 others 0 ms 250
+LJ.SepRotate checked 21 others 0 ms 333
+LJ.SepAverage checked 4 others 0 ms 154
+LJ.SepWeight checked 14 others 9 ms 222
+LJ.SepProbe checked 13 others 0 ms 207
+LJ.SepRows checked 43 others 36 ms 205
+LJ.SepAtom checked 12 others 12 ms 166
+LJ.SepBudget checked 17 others 27 ms 150
+LJ.SepLocal checked 4 others 0 ms 106
+LJ.SepPiece checked 11 others 10 ms 85
+LJ.SepCompose checked 32 others 32 ms 146
+LJ.SepTest checked 10 others 48 ms 78
+LJ.SepParam checked 16 others 0 ms 144
+LJ.SepSpan checked 22 others 7 ms 141
+LJ.SepCertificate checked 45 others 149 ms 60744
+LJ.Separation checked 2 others 0 ms 36
+LJ.Unconditional checked 17 others 0 ms 25
+REPLAY OK 23 modules 492 declarations
+LJ.Mix.Forms checked 61 others 22 ms 2554
+LJ.Q.Forms checked 45 others 22 ms 2648
+LJ.Mix.Combine checked 27 others 2 ms 82
+LJ.Q.Combine checked 27 others 2 ms 62
+LJ.Double.Forms checked 23 others 0 ms 2599
+LJ.Smaller.Term checked 18 others 0 ms 114
+LJ.Mix.Bands checked 40 others 21 ms 59
+LJ.Mix.Test checked 37 others 32 ms 70
+LJ.Edge.RealLine checked 30 others 10 ms 90
+LJ.Edge.Pay checked 34 others 31 ms 77
+LJ.Double.Pay checked 32 others 38 ms 194
+LJ.Double.Hinge checked 18 others 20 ms 117
+LJ.Q.Charge checked 13 others 3 ms 152
+LJ.Q.Atom checked 8 others 8 ms 34
+LJ.Edge.Accepted checked 18 others 0 ms 128
+REPLAY OK 15 modules 431 declarations
+LJ.PaidMix.Forms checked 31 others 4 ms 2438
+REPLAY OK 1 modules 31 declarations
+LJ.PaidMix.Atom checked 1 others 0 ms 11
+REPLAY OK 1 modules 1 declarations
+LJ.PaidMix.Combine checked 21 others 0 ms 36
+REPLAY OK 1 modules 21 declarations
+LJ.PaidMix.Test checked 27 others 20 ms 44
+REPLAY OK 1 modules 27 declarations
+LJ.Q.Test checked 4 others 0 ms 37
+LJ.Double.Test checked 27 others 22 ms 53
+LJ.Smaller.Test checked 5 others 0 ms 43
+LJ.Smaller.Chain checked 2 others 0 ms 34
+REPLAY OK 4 modules 38 declarations
+LJ.Tight.Short checked 34 others 4 ms 158
+LJ.Tight.Pay checked 17 others 4 ms 244
+LJ.Tight.Reduce checked 15 others 0 ms 102
+LJ.Tight.Count checked 3 others 0 ms 98
+LJ.Tight.Tail checked 16 others 0 ms 218
+LJ.Tight.Blich checked 22 others 8 ms 169
+LJ.Tight.Clip checked 27 others 2 ms 147
+LJ.Tight.Moments checked 21 others 15 ms 126
+LJ.Tight.Weight checked 14 others 9 ms 122
+LJ.Tight.Probe checked 13 others 0 ms 102
+LJ.Tight.Rows checked 44 others 36 ms 121
+LJ.Tight.Atom checked 12 others 12 ms 84
+LJ.Tight.Budget checked 17 others 27 ms 76
+LJ.Tight.Local checked 4 others 0 ms 62
+LJ.Tight.Piece checked 11 others 10 ms 56
+LJ.Tight.Compose checked 32 others 32 ms 77
+LJ.Tight.Test checked 10 others 48 ms 38
+LJ.Tight.Param checked 16 others 0 ms 77
+LJ.Tight.Span checked 22 others 7 ms 71
+LJ.Tight.Certificate checked 67 others 255 ms 105797
+REPLAY OK 20 modules 417 declarations
+LJ.Tight.Final checked 2 others 0 ms 37
+REPLAY OK 1 modules 2 declarations
+LJ.Smaller.Combine checked 22 others 0 ms 61
+REPLAY OK 1 modules 22 declarations
+LJ.Double.Transport checked 3 others 0 ms 1
+REPLAY OK 1 modules 3 declarations
+LJ.Double.Numbers checked 7 others 6 ms 68
+REPLAY OK 1 modules 7 declarations
+LJ.Least checked 7 others 2 ms 29
+REPLAY OK 1 modules 7 declarations
+ALL GROUPS VERIFIED 169 modules 3799 declarations

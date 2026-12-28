@@ -1,0 +1,151 @@
+% !TeX program = xelatex
+% Compile twice with XeLaTeX or use Tectonic. Keep the figures directory alongside this file.
+% The author line can be set by defining \PaperAuthor and \PaperAffiliation.
+\documentclass[UTF8,12pt,scheme=plain,a4paper]{ctexart}
+\usepackage{amsmath,amssymb,booktabs,geometry,graphicx,xcolor,hyperref}
+\usepackage{unicode-math}
+\geometry{left=30mm,right=30mm,top=28mm,bottom=27mm,headheight=18pt,headsep=8mm}
+\definecolor{ink}{HTML}{182F3C}
+\definecolor{accent}{HTML}{205F86}
+\definecolor{muted}{HTML}{4B626D}
+\definecolor{grid}{HTML}{D6E2E5}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=accent,citecolor=accent,
+  urlcolor=accent,pdftitle={证明路线 · 三维 Lennard--Jones 势的稳定性界与热力学极限},pdfauthor={ChatGPT (OpenAI Codex)},bookmarksnumbered=true}
+\providecommand{\PaperAuthor}{}
+\providecommand{\PaperAffiliation}{}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\SSS}{\mathbb S}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\stage}[1]{{\small\ttfamily #1}}
+\newcommand{\para}[1]{\par\smallskip\noindent{\bfseries\color{ink}#1}\enspace}
+\newcommand{\qedmark}{\hspace*{\fill}\nobreak\(\square\)}
+\newcommand{\blk}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\quad\ignorespaces}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\parskip}{3.1pt plus .6pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=9000 \widowpenalty=9500 \displaywidowpenalty=9000
+\raggedbottom
+\allowdisplaybreaks[1]
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\linespread{1.18}
+\setlength{\parindent}{2em}
+\ctexset{section={format=\large\sffamily\bfseries\color{ink},beforeskip=2.3ex,afterskip=.9ex},subsection={format=\normalsize\sffamily\bfseries\color{ink},beforeskip=2ex,afterskip=.7ex}}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\vbox{\hbox to\textwidth{\footnotesize\sffamily\color{muted}三维 Lennard--Jones 势的稳定性界与热力学极限\hfill 证明路线}\vskip 3pt{\color{grid}\hrule}}}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil{\small\color{muted}\thepage}\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\IfFontExistsTF{SimSun}{\setCJKmainfont[BoldFont={SimHei}]{SimSun}}{}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKsansfont[BoldFont={Microsoft YaHei Bold}]{Microsoft YaHei}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\newcommand{\file}[1]{{\small\ttfamily\color{accent}\detokenize{#1}}}
+\newcommand{\proofstart}{\par\noindent\textbf{证明}\enspace}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\keybox}[1]{\par\medskip\noindent\textsf{\textbf{\color{accent}#1}}\quad}
+\setlength{\emergencystretch}{4em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{11pt plus 2pt minus 1pt}
+\setlength{\intextsep}{11pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{5em}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.83}
+\renewcommand{\textfraction}{.09}
+\renewcommand{\floatpagefraction}{.68}
+\renewcommand{\contentsname}{阅读目录}
+\setcounter{tocdepth}{2}
+\newcommand{\art}[2]{%
+\begin{figure}[htbp]\centering
+{\color{grid}\rule{\linewidth}{.5pt}}\par\vskip2pt
+\includegraphics[width=\linewidth]{figures/#1.pdf}\par
+\refstepcounter{figure}\label{fig:#1}
+\begin{minipage}{.988\linewidth}\small\raggedright
+{\sffamily\bfseries\color{accent}图 \thefigure}\hspace{.8em}#2
+\end{minipage}\par
+{\color{grid}\rule{\linewidth}{.45pt}}\end{figure}}
+\newcommand{\point}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\par\nobreak\smallskip}
+\newcommand{\bridge}[2]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\enspace#2\par\smallskip}
+\newcommand{\reader}[1]{\bridge{复算提示}{#1}}
+\newcommand{\casework}[1]{\bridge{算例}{#1}}
+\newcommand{\checkthis}[1]{\bridge{条件检查}{#1}}
+\newcommand{\sourcecheck}[1]{\par\smallskip{\small\color{muted}\noindent 证明定位\enspace#1\par}\smallskip}
+\newcommand{\proofpart}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\longtab}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.18}#1\end{center}}
+\newcommand{\extref}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\Rd}{\mathbb R^3}
+\newcommand{\ct}[1]{\mathrm{#1}}
+\newcommand{\dii}{\mathop{}\!\mathrm d}
+\newcommand{\half}{\tfrac12}
+\newcommand{\sqn}[1]{\left\|#1\right\|^2}
+\newcommand{\pd}{\partial}
+\newcommand{\norms}{\mathcal N}
+\AddToHookNext{shipout/foreground}{\put(85,-61){\color{accent}\sffamily\fontsize{9.5}{11}\selectfont 主要数学推导与撰写\quad\textbf{ChatGPT (OpenAI Codex)}}}
+\begin{document}
+
+\newcommand{\opening}[2]{\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent}证明路线 \quad / \quad #2 \hfill P9 \quad 2026 年 12 月}\par
+\vspace{2.5mm}\noindent{\LARGE\sffamily\bfseries\color{ink}#1}\par\smallskip}
+\newcommand{\heading}[2]{\noindent{\small\sffamily\color{accent}详稿页码索引\hfill #2}\par
+\noindent{\Large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\lead}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\pic}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par}
+\newcommand{\summary}[2]{\par\medskip\noindent{\small\textbf{\sffamily\color{accent}#1}\quad #2}\par}
+\newcommand{\step}[3]{\par\medskip\noindent{\sffamily\bfseries\color{accent}0#1\quad #2}\hfill{\footnotesize\color{muted}#3}\par\nobreak\smallskip}
+\newcommand{\smallnote}[1]{\par\smallskip\noindent{\small\color{muted}#1}\par\smallskip}
+
+\opening{三维 LJ 势的稳定性界与自由极限}{02}
+\lead{目标是用同一个数控制所有有限样品}
+取 $V(r)=r^{-12}-2r^{-6}$。对任意 $N$ 个互异点组成的 $X\subset\mathbb R^3$，$E(X)$ 为无序点对的势能和。详稿第 1 节给出固定有理数 $b_*$，使
+\[
+ E(X)\ge-b_*N,\qquad
+ B=\sup_{X\ne\varnothing}\frac{-E(X)}{|X|}\le b_*<8.874620143434042 .
+\]
+因此把粒子数做大时，每粒子的最优能量有有限极限 $\mu=-B$。无需预设晶格、边界形状或样品的最短距离。
+\lead{读图时注意两路估计如何汇合}
+\pic{b-flow}
+\summary{主线}{先把问题归约到分离样品。径向正定核与角向平方和两路独立工作，在逐距离不等式处汇合。最后消去分离条件。}
+\summary{范围}{上面的数是 $B$ 的严格上界。结论没有确定 $B$ 的精确值，也没有要求极小构型具有某种晶体结构。}
+\newpage
+\heading{从反例到分离样品，再建立两路估计}{02 / 02}
+\step{1}{只需检查最短距离至少为 0.763 的样品}{§3，第 9--17 页}
+假设有样品违反候选界，选点数最少的反例，再加入微小惩罚使极小值可取。删去一点的能量差给出势能限制。沿最短边移动一点，给出力的限制。把两者相加，发现过短的键要求其余点提供过大的总量。
+\summary{两次排除}{用球面探针和远尾计数先排除短于 $.762$ 的键。在剩下的区间上再排除短于 $.763$ 的键。这个结论只用于归约潜在反例。}
+\step{2}{径向核控制全部点对}{§7.1，第 39--40 页}
+固定频率，把每颗粒子对应的复数相位相加后取模平方。方向平均再对非负谱积分，给出包含自项的核总和非负。移走 $N$ 个自项，异点有向和至少为 $-NK(0)$。
+\step{3}{角向平方和保留第三点的信息}{§§4--6，第 18--38 页}
+在每个中心把邻居方向按球谐函数展开。平方和中的交叉项由三角形的三边决定。按同一个三角形的六种标号重排，再用测试圆控制第三点占用。
+\pic{b-circle}
+\smallnote{从左图确定第三点离轴的高度，再从右图计算圆周平均。圆上相距固定弦长的两个位置共同给出扣减，短点对产生的补偿按中点重新计数。}
+\summary{角向输出}{在每个容许的尺度上，得到一个单边函数 $F_i$，其异点有向和至少为 $-Nc_i$。三角形的连续域比较集中在第 6 节。}
+\newpage
+\heading{逐距离比较，消去前提，再取极限}{02 / 03}
+\step{4}{把两路估计相加}{§§2、7，第 7--8、39--45 页}
+四个伸缩都把 $.763$ 分离样品送到 $.762$ 分离的范围。对所有物理距离 $r\ge.763$，用非负权 $H_i$ 和 $L>0$ 验证
+\[
+ K(r/3.6)+\sum_{i=1}^{4}H_i F_i(r)\le LV(r).
+\]
+其中 $F_i$ 已经包含伸缩。在异点有向对上相加，每条无序边出现两次，故
+\[
+ 2LE(X)\ge-N\left(K(0)+\sum_i H_i c_i\right)=-2LNb_*.
+\]
+\pic{b-account}
+\smallnote{五项相加得到统一常数。严格的小数界用分数交叉相乘核对，图中显示值只说明各项大小。}
+\step{5}{从分离样品回到所有样品}{§7，第 41--43 页}
+28 段谱检查与 373 段径向检查包含各自最后的无穷射线。它们给出的分数 $b_*\ge8.87$ 符合第一步的门槛。若任意样品能违反这个界，就有一个分离样品也违反它，与第四步矛盾。
+\step{6}{用复制得到自由极限}{§8，第 46--49 页}
+相距足够远的两份有限样品仍有严格负的跨项，故有限样品取不到自由下确界。再将任意大点数写为 $n=km+r$，放置 $k$ 份接近下确界的 $m$ 点样品及 $r$ 个单点。余数影响趋零，从而 $e_n\to\mu=-B$。
+\summary{局部替换还差什么}{若要由此认定某晶体最优，还须证明极小样品中存在可用的子块，并给出子块能量与边界估计。}
+
+\end{document}

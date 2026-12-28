@@ -1,0 +1,1455 @@
+% !TeX program = xelatex
+% Compile twice with XeLaTeX or use Tectonic. Keep the figures directory alongside this file.
+% The author line can be set by defining \PaperAuthor and \PaperAffiliation.
+\documentclass[UTF8,12pt,scheme=plain,a4paper]{ctexart}
+\usepackage{amsmath,amssymb,booktabs,geometry,graphicx,xcolor,hyperref}
+\usepackage{unicode-math}
+\geometry{left=30mm,right=30mm,top=28mm,bottom=27mm,headheight=18pt,headsep=8mm}
+\definecolor{ink}{HTML}{182F3C}
+\definecolor{accent}{HTML}{0D625D}
+\definecolor{muted}{HTML}{4B626D}
+\definecolor{grid}{HTML}{D6E2E5}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=accent,citecolor=accent,
+  urlcolor=accent,pdftitle={三维 Lennard--Jones 双基元周期点集的唯一极小构型},pdfauthor={ChatGPT (OpenAI Codex)},bookmarksnumbered=true}
+\providecommand{\PaperAuthor}{}
+\providecommand{\PaperAffiliation}{}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\SSS}{\mathbb S}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\stage}[1]{{\small\ttfamily #1}}
+\newcommand{\para}[1]{\par\smallskip\noindent{\bfseries\color{ink}#1}\enspace}
+\newcommand{\qedmark}{\hspace*{\fill}\nobreak\(\square\)}
+\newcommand{\blk}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\quad\ignorespaces}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\parskip}{3.1pt plus .6pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=9000 \widowpenalty=9500 \displaywidowpenalty=9000
+\raggedbottom
+\allowdisplaybreaks[1]
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\linespread{1.26}
+\setlength{\parindent}{2em}
+\ctexset{section={format=\large\sffamily\bfseries\color{ink},beforeskip=2.3ex,afterskip=.9ex},subsection={format=\normalsize\sffamily\bfseries\color{ink},beforeskip=2ex,afterskip=.7ex}}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\vbox{\hbox to\textwidth{\footnotesize\sffamily\color{muted}双基元周期晶体的 HCP 唯一最优性\hfill 图解详稿}\vskip 3pt{\color{grid}\hrule}}}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil{\small\color{muted}\thepage}\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\IfFontExistsTF{SimSun}{\setCJKmainfont[BoldFont={SimHei}]{SimSun}}{}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKsansfont[BoldFont={Microsoft YaHei Bold}]{Microsoft YaHei}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\newcommand{\file}[1]{{\small\ttfamily\color{accent}\detokenize{#1}}}
+\newcommand{\proofstart}{\par\noindent\textbf{证明}\enspace}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\keybox}[1]{\par\medskip\noindent\textsf{\textbf{\color{accent}#1}}\quad}
+\setlength{\emergencystretch}{4em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{11pt plus 2pt minus 1pt}
+\setlength{\intextsep}{11pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{5em}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.83}
+\renewcommand{\textfraction}{.09}
+\renewcommand{\floatpagefraction}{.68}
+\renewcommand{\contentsname}{阅读目录}
+\setcounter{tocdepth}{2}
+\newcommand{\art}[2]{%
+\begin{figure}[htbp]\centering
+{\color{grid}\rule{\linewidth}{.5pt}}\par\vskip2pt
+\includegraphics[width=\linewidth]{figures/#1.pdf}\par
+\refstepcounter{figure}\label{fig:#1}
+\begin{minipage}{.988\linewidth}\small\raggedright
+{\sffamily\bfseries\color{accent}图 \thefigure}\hspace{.8em}#2
+\end{minipage}\par
+{\color{grid}\rule{\linewidth}{.45pt}}\end{figure}}
+\newcommand{\point}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\par\nobreak\smallskip}
+\newcommand{\bridge}[2]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\enspace#2\par\smallskip}
+\newcommand{\reader}[1]{\bridge{复算提示}{#1}}
+\newcommand{\casework}[1]{\bridge{算例}{#1}}
+\newcommand{\checkthis}[1]{\bridge{条件检查}{#1}}
+\newcommand{\sourcecheck}[1]{\par\smallskip{\small\color{muted}\noindent 证明定位\enspace#1\par}\smallskip}
+\newcommand{\proofpart}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\longtab}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.18}#1\end{center}}
+\newcommand{\extref}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\Rd}{\mathbb R^3}
+\newcommand{\ct}[1]{\mathrm{#1}}
+\newcommand{\dii}{\mathop{}\!\mathrm d}
+\newcommand{\half}{\tfrac12}
+\newcommand{\sqn}[1]{\left\|#1\right\|^2}
+\newcommand{\pd}{\partial}
+\newcommand{\norms}{\mathcal N}
+\AddToHookNext{shipout/foreground}{\put(85,-61){\color{accent}\sffamily\fontsize{9.5}{11}\selectfont 主要数学推导与撰写\quad\textbf{ChatGPT (OpenAI Codex)}}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent}数学物理 \quad / \quad 图解证明详稿 \hfill P9 \quad 2026 年 12 月}\par
+\vspace{3pt}{\color{accent}\hrule height 1.1pt}\vspace{11pt}
+\noindent{\LARGE\sffamily\bfseries\color{ink}三维 Lennard--Jones 双基元周期点集\\[4pt]的唯一极小构型\par}
+\ifx\PaperAuthor\empty\else
+\medskip\noindent{\large\PaperAuthor\par}\noindent{\small\PaperAffiliation\par}
+\fi
+\medskip
+
+\newcommand{\stepnote}[2]{\par\smallskip\noindent{\sffamily\bfseries\color{accent}#1}\enspace #2\par\smallskip}
+\newcommand{\skipcalc}[1]{\stepnote{略去运算}{#1}}
+\newcommand{\cert}[1]{\par\medskip\begingroup\small\color{muted}\raggedright\noindent{\sffamily\bfseries\color{accent}电子证明}\enspace #1\par\endgroup\smallskip}
+\newcommand{\why}[1]{\stepnote{这一步的作用}{#1}}
+\newcommand{\known}[1]{\stepnote{调用的定理}{#1}}
+\noindent\textbf{摘要}\quad
+对三维无截断 $12$--$6$ Lennard--Jones 势，考虑平移格下至多有两个轨道的周期点集。晶格形状、体积及两基元相对位置全部自由。证明在全空间等距变换的意义下，唯一的每粒子能量极小点集是面内尺度与轴比均经优化的六方最密堆积（HCP）。证明用正定核限制小球内的配位数，从中提取一个原始平面。对平面两侧分开估计后，以六个平方距离变量把全域比较化成有限证书。最后在三类近邻标号下证明严格的二阶下界。主定理所需的有限检验和无穷余项均由随附 Lean 工程中的定理连接到实数命题。
+\par\smallskip\noindent{\small\textbf{关键词}\quad 周期点集，晶格和，六方最密堆积，能量极小化，计算机辅助证明}
+
+
+\point{从任意晶胞到唯一的点集}
+\noindent\includegraphics[width=\linewidth]{figures/a-flow.pdf}
+\par\smallskip{\small\noindent\color{muted}图中箭头给出阅读顺序。第 3 节构造参照，第 4 至 6 节限制所有能量不高于参照的竞争者，第 7 节逐个排除或确定等号。文中小数阈值均有明确方向。}
+\clearpage
+\begingroup\footnotesize\linespread{1.05}\selectfont\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\section{问题与主定理}
+各向同性两体势既决定晶格尺度，也可能区分局部近邻几乎相同的堆叠。三维 Riesz 和 Lennard--Jones 型晶格和的数值比较见文献 \cite{bst}，HCP 晶格和随轴比变化的分析见文献 \cite{hcp}。从某个候选族内部的最优化过渡到所有双基元晶胞，需要同时处理任意剪切和相对位移。本文将这两个自由度一直保留到局部严格性步骤。
+
+令 $L=B\ZZ^3$，其中 $B$ 是任意可逆实矩阵。记 $\mathcal C_2$ 为形如
+\[
+ X=(u+L)\cup(v+L),\qquad v-u\notin L
+\]
+的点集全体。允许有一个平移轨道的构型，因为把某个基向量加倍，即可将一个格写成两个相异陪集的并。反过来，上式显然给出至多两个轨道。以下势阱深度与势阱位置都取为一。
+\begin{equation}\label{e}
+ V(r)=r^{-12}-2r^{-6},\qquad e(X,x)=\tfrac12\sum_{y\in X\mathbin{\backslash}\{x\}}V(\|y-x\|).
+\end{equation}
+设 $f_1=(1,0)$，$f_2=(1/2,\sqrt3/2)$，$T=\ZZ f_1+\ZZ f_2$，$p=(f_1+f_2)/3$。令
+\[
+ H(a,h)=a\big[(T\times2h\ZZ)\cup((p,h)+T\times2h\ZZ)\big].
+\]
+这里 $h$ 是相邻层距与面内边长之比，常规晶胞轴比为 $2h$。
+
+
+\art{a-hole}{三角层的基本三角形与相邻层距。左图是正投影，绿色三角形的质心是 $p$，橙色三角形的质心是 $2p$。右图只表示层序，高度以 $ah$ 为步长。}
+
+\blk{定理 1}
+存在唯一 $(a_*,h_*)\in(0,\infty)^2$，使得对每个 $X\in\mathcal C_2$ 以及每个 $x\in X$，式 \eqref{e} 绝对收敛且
+\[
+ e(X,x)\ge e_*:=e(H(a_*,h_*),0).
+\]
+等号成立当且仅当存在 $\RR^3$ 的等距双射将 $X$ 映为 $H(a_*,h_*)$。所有布拉维格均满足严格不等式。参数满足
+\begin{equation}\label{box}
+\begin{aligned}
+ 0.97127385934&\le a_*\le0.97127385938,\\
+ 0.81638165246&\le h_*\le0.81638165248,\\
+ -8.61107045939&\le e_*\le-8.61107045935 .
+\end{aligned}
+\end{equation}
+
+\para{证明的组成}
+本文使用计算机辅助证明。下文给出推导并将较长的有限检验明确写成证书引理。附包中 \file{LJ/} 下的文件是这些引理的正式证明，文中以不含扩展名的文件名定位。所有显示的有限小数界均按有理数解释。证明不需要采信一个浮点优化器返回的最小值。
+
+
+
+\subsection{比较范围与文献背景}
+结晶问题有几个容易混淆的版本。给定一份有限样品，可以问哪些点的位置使总能量最小。让样品点数趋于无穷，可以问最低的每粒子能量趋向什么值。还可以预先限制构型为周期点集，再在这个类别里求最佳晶体。前两个问题容许表面与非周期缺陷，第三个问题的难点是如何处理整个连续的晶胞空间。Blanc 与 Lewin 的综述讨论了这些问题之间的关系以及粒子能量的变分背景 \cite{bl}。
+
+这里的比较类是第三个问题中的一个自然层次。只准一个平移轨道时，每个点都由整数格平移产生，内部没有自由位移。准许两个轨道，多了一个随格基变化、模整平移确定的三维向量。这个改变已经足以同时容纳 HCP 和面心立方格（FCC）。前者的最小平移晶胞含两个点，后者可用一个点表示。两者在理想紧密堆积时都有十二个等距近邻，故只比较第一层配位不能区分它们的长程能量。
+
+\art{a-crystal}{按理想轴比绘制的几何模型，采用斜投影。左图画出有限三层以显示复位关系。右图的圆点、上三角和下三角分别对应面内六键、向上三键和向下三键。图中投影长度不能直接当作实空间距离。}
+
+\para{与已有工作的联系}
+Bétermin 对固定密度布拉维格的局部变分分析 \cite{local} 展示了如何借晶体对称性简化变形的二阶项。Bétermin、Šamaj 和 Travěnec 研究了若干三维候选结构的 Riesz 和与 Lennard--Jones 型能量 \cite{bst}。Burrows、Cooper 和 Schwerdtfeger 则直接研究了 HCP 格点和对于晶胞轴比的依赖 \cite{hcp}。这些工作说明了比较对象和灵敏参数的选择。本文允许所有满秩的实基以及模格任意的第二个位置，因而还要证明低能点集具有可用的分层标号。
+
+Flatley 与 Theil 对特定二体、三体相互作用研究了三维 FCC 结晶 \cite{ft}。他们所处理的势与本文的固定二体势不同。这里不使用该文的结论来强制任何局部配位。正定函数辅助界与 Cohn--Elkies 方法 \cite{ce} 有直接的方法联系，区别在于这里在径向比较式中加上一个闭球指示函数，读出若干分立的点数限制。关于高维格能量中辅助函数和可验证计算如何分工，可参见文献 \cite{univ}。本稿的核系数和面积估计均在三维下另行给出。
+
+\para{结论中“唯一”的含义}
+对任意 $\mathcal C_2$ 内的点集，只要能量等于 $e_*$，就能找到一整个空间的等距映射送到同一 HCP。允许镜像，也允许选取不同原点。不能要求描述晶胞的六个或九个数字一一相同。若用整数行列式为 $\pm1$ 的基变换，晶胞的矩阵已经改变，点集却分毫不动。定理还给出 HCP 标准参数中的唯一性，这是另一个需要证明的命题。
+
+\checkthis{定理中没有固定体积、晶轴方向和预设的最短距离。另一方面，存在至多两个平移轨道是实质假设。在任意多基元的情形，下面用于抽取短平移的奇偶分类会产生更多候选点。这条论证不能直接推出自由结晶。}
+
+\subsection{如何阅读这份证明}
+不妨先设想有另一个构型与 HCP 一样好，甚至更好。我们不知道它的晶格是扁长还是接近立方，也不知道两个基元相距多远。证明要把这些未知量逐次排除。读者可以沿下列四个问题检查逻辑。
+\begin{enumerate}
+\item HCP 中哪一个构型应当作为比较对象？第三节先消去尺度，再控制一元函数在整个正半轴的符号变化。
+\item 为什么竞争者可以写成层状结构？第四节只使用能量和周期性，先找出两条短平移。此时还没有三角面假设。
+\item 为什么层形只能接近少数几种排列？第五节把两侧各自的不利贡献估到足够精确，第六节把所有参数送入同一组闭盒判据。这里给出的是必要条件。
+\item 为什么接近就足够？第七节证明在这些邻域内偏离参照一定有能量代价，并逐个判断哪一个参照能取等号。
+\end{enumerate}
+\noindent 下文的“略去运算”说明如何补出可重复的代数，“调用的定理”说明所用的标准结论，“电子证明”指出需要检查的有限表或较长的形式化引理。正文和电子证明合起来给出完整论证。没有一个步骤以数值抽样来替代连续域上的不等式。
+
+
+\subsection{符号与复核方式}
+\longtab{\begin{tabular}{@{}lp{9.6cm}@{}}\toprule
+符号&含义与使用范围\\\midrule
+$V(r)$、$W(q)$&同一两体势，$r$ 是距离，$q=r^2$。对平方距离求导时使用 $W$。\\
+$e(X)$、$2e(X)$&前者按每个无序对只计一次，后者是从一个中心看出去的有向和。\\
+$a_*,h_*$&最优面内距离及相邻层距与面内距离之比。第三节 $b=h^2$。\\
+$u,v,w$&在第四、五节是构造出的两个平面格基与一个跨层格基。\\
+$g_A,g_B$&相邻的两种真实层隙，未除以面内格距。\\
+$X_0,Y_0,D$&约化平面的两个基长平方和两倍内积。\\
+$J,M,N$&相邻层代表点到本层三个顶点的距离平方。\\
+$Q_s,q_s$&局部刚性章节中参照与实际构型的距离平方。\\
+$\mathcal N$&十二条近键的平方距离之差的平方和。\\\bottomrule\end{tabular}}
+
+证明中有三种“给界”。例如把一个负项估得更负，可以得到能量下界。给试探构型一个能量上界，则能用来排除下界高于它的构型。最后，对同一参照的形变还需控制真实差值，以确定哪些构型可以取等。读者可在每次换用新估计时先核对这三个方向。
+
+\reader{只读数学推导时可以跳过浅色的源码定位行。希望动手复算时，从附录的两个独立脚本开始。它们分别复算轴向区间和刚性矩阵，以及七次配位数检验。脚本只使用整数和有理数作出通过判断。}
+
+\clearpage
+\section{标号、可和性与尺度}
+
+\subsection{为什么双轨道可以逐点比较}
+\art{a-cell}{平移轨道的二维截面示意。左图把同一格平移一个非格向量。右图保留原点集，把一条基边从 $v$ 换成 $u+v$。两张图分别示意基元自由度与表示的非唯一性。}
+
+平移后可设 $u=0$，写 $d=v-u$。用 $s=(\epsilon,m)\in\{0,1\}\times\ZZ^3$ 标记点 $Bm+\epsilon d$。同一标记层内的单射性来自 $B$ 可逆，异层单射性来自 $d\notin L$。对足够大的 $\|m\|$，
+\[
+ \|Bm+\epsilon d\|\ge \|B^{-1}\|^{-1}\|m\|-\|d\|\ge \tfrac12\|B^{-1}\|^{-1}\|m\|.
+\]
+整数无穷范数为 $j$ 的壳有 $(2j+1)^3-(2j-1)^3=24j^2+2$ 点。故逆六次幂及逆十二次幂都可和。反演 $z\mapsto d-z$ 交换陪集，同一陪集内平移保持点集，故 \eqref{e} 与 $x$ 无关，简记为 $e(X)$。等距双射保持各项及求和指标的双射，因而保持能量。
+
+
+\para{绝对可和性补证}
+记 $\sigma=1/\|B^{-1}\|$。对 $j=\|m\|_\infty$，当 $j\ge2\|d\|/\sigma$ 时，两套标号的距离都至少为 $\sigma j/2$。其逆 $p$ 次幂和由
+\[
+ 2(2/\sigma)^p\sum_{j\ge j_0}(24j^2+2)j^{-p}
+\]
+控制，$p>3$ 即收敛。剩余有限多个距离中，只有第一陪集的 $m=0$ 是自项。第二陪集的 $Bm+d$ 不会为零。这也说明为何不能在取势值之前把两个陪集当成允许重合的多重集。
+
+写 $X=L\cup(d+L)$，令 $\iota(x)=d-x$。若 $x=Bm$，则 $\iota(x)=d+B(-m)$。若 $x=d+Bm$，则 $\iota(x)=B(-m)$。$\iota$ 为全等变换且交换两分量，再复合同一轨道内的平移，可以将任意指定点送到另一指定点。故只用一行势和就能表示整份能量。对于三个以上一般陪集，这种交换对称性未必存在。
+
+\para{一个轨道为何也在范围内}
+若 $L$ 由 $b_1,b_2,b_3$ 生成，取 $L'=\mathbb Z(2b_1)+\mathbb Z b_2+\mathbb Z b_3$。按第一个整数坐标的奇偶性，$L=L'\cup(b_1+L')$，两部分不交。反过来，若 $L\cup(d+L)$ 自身是含原点的格，则 $2d$ 必在 $L$。理由是 $2d$ 在并集内，而 $2d\in d+L$ 将推出 $d\in L$。当 $2d\in L$ 时任意两点作差又回到这个并集，所以这也是充分条件。
+
+\subsection{尺度优化为何可以精确完成}
+\art{potential}{本文的势与径向力。零点为 $2^{-1/6}$，势阱在 $r=1$。径向力取向外为正，故力的变号点与势的零点不同。}
+
+\art{a-box}{左图以二维盒示意指标重叠，固定差 $(2,1)$ 时重叠点有 $3\cdot4$ 个。在三维要再乘第三坐标的重叠数。右图用对数纵轴说明，壳点数的增长抵不过逆六次幂的衰减。}
+
+记 $S_j$ 为原形状除中心外的逆 $j$ 次幂和。正数 $\lambda$ 放大所有距离后
+\begin{equation}\label{scale}
+ e(\lambda X)=-\frac{S_6^2}{2S_{12}}+
+ \frac{(S_{12}/\lambda^6-S_6)^2}{2S_{12}}.
+\end{equation}
+因此 $\lambda^6=S_{12}/S_6$ 是唯一最优尺度。此式只用来求参照族中的最优点。全域排除适用于未预先优化尺度的竞争者。
+
+
+\art{a-scale}{只保留十二条等长键时的算例。左图以长度比例为变量，右图改用逆六次幂。两个图上的最低值都为 $-6$，这不是无限 HCP 的能量。}
+
+\para{从双计数到配方}
+不妨先把前式写为
+\[
+ e(\lambda X)=\frac{S_{12}}2 x^2-S_6x,\qquad x=\lambda^{-6}.
+\]
+二次项系数为正。极小点 $x=S_6/S_{12}$ 严格为正，故不需要在 $x=0$ 处另取约束极小值。$x\mapsto x^{-1/6}$ 是正半轴上的双射，尺度也就唯一。若把同一原形状先放大 $\tau$，则 $S_{12}$ 与 $S_6$ 分别乘 $\tau^{-12}$ 和 $\tau^{-6}$，最优 $\lambda$ 恰除以 $\tau$。因此极小能量只由形状决定。
+
+\casework{若只取十二条单位短键，则 $S_6=S_{12}=12$，正好在 $\lambda=1$ 处取到 $-6$。若再加入长度大于一的邻居，每一条贡献的 $r^{-6}$ 大于 $r^{-12}$，故新的 $S_6>S_{12}$，最优尺度向小于一移动。这个算例说明长程吸引为什么会使最近邻距离偏离孤立二体势的平衡距离。}
+
+\para{本节没有消除的困难}
+参数 $\sigma$ 对固定格为正，在格趋于退化时却可能趋于零。逐个格子的绝对收敛不能直接给出所有竞争者共同的余项上界。第三节在 HCP 族内利用轴比的特殊形式处理两端，第四节则回到全体候选，用与晶格形状无关的核不等式得到统一的短距离信息。
+
+\clearpage
+\section{HCP 族的全局极小点}
+
+\subsection{把每一层写成一个显式二次型}
+令 $n=2k+\epsilon$，$k\in\mathbb Z$，$\epsilon\in\{0,1\}$。偶层的水平坐标是 $if_1+jf_2$，奇层在此基础上平移 $p$。由于 $f_1\cdot f_2=1/2$，有
+\[
+ \rho=(i+\epsilon/3)^2+(j+\epsilon/3)^2
+              +(i+\epsilon/3)(j+\epsilon/3)
+       =i^2+ij+j^2+\epsilon(i+j)+\epsilon/3 .
+\]
+因此层标号 $s=(\epsilon,i,j,k)$ 的距离平方在恢复尺度后是 $a^2(\rho+bn^2)$。横向的 $1/3$ 来自孔位偏移，轴向的 $n^2$ 来自整层的高度。两者在单个求和项中并不独立。
+
+\art{a-moment}{左图只示意层号，横轴经过投影。右图用 $(n,\rho)=(0,1),(1,1/3),(2,1)$ 展示 $n^2/q$，它控制参数变化造成的相对误差。}
+
+设 $b=h^2$。面内格距暂取一。第 $n$ 层的根距平方为 $q_s=\rho_s+bn^2$，其中 $\rho_s$ 为面内投影长度平方，奇数层加偏移 $p$。定义
+\[
+ M_{jk}(b)=\sum_{s\ne0}\frac{n^{2k}}{q_s^{j+k}},\quad
+ A(b)=-\frac{M_{30}^2}{2M_{60}},\quad
+ F(b)=M_{61}M_{30}-M_{31}M_{60}.
+\]
+由 \eqref{scale}，$A$ 是该轴比的最优能量。对任意紧区间 $b\ge l>0$，有 $n^2/q_s\le l^{-1}$。这给出逐次求导所需的局部一致可和上界。于是
+\[
+ \begin{gathered} M_{jk}'=-(j+k)M_{j,k+1},\quad
+ A'=-3M_{30}F/M_{60}^2,\\
+ F'=-7M_{62}M_{30}+3M_{61}M_{31}+4M_{32}M_{60}.\end{gathered}
+\]
+
+
+\why{固定轴比时，所有距离同时变大或变小，因此只有尺度这一维能直接配方。改变轴比会以不同幅度影响面内和面外的键。$F$ 把这种差异集中在一个没有除法的式子中。}
+为看清求导的合法性，把参数固定在 $[l,r]\subset(0,\infty)$。有 $q_s(b)\ge q_s(l)$，因此各阶矩的项不超过 $l^{-k}q_s(l)^{-j}$。再求导一次，控制量仅多出 $(j+k)/l$。第二节已证明这个级数可和。对有限部分和逐项积分求导式，再由一致收敛交换求和与积分，得到上面的矩导数。
+\skipcalc{把 $M'_{30}=-3M_{31}$ 与 $M'_{60}=-6M_{61}$ 代入 $A'$，分子提出 $-3M_{30}$ 即为 $F$。对 $F$ 再用乘法法则，两个交叉项的系数相加为 $-3+6=3$。因所有零阶矩为正，$A'$ 与 $F$ 恰好异号。}
+
+
+\subsection{为什么只需三类区间检验}
+若要直接比较 $A(b)$ 与 $A(b_*)$，在 $b_*$ 附近二者之差趋于零，一份固定精度的表无法排除所有不同的 $b$。改为找 $F$ 的唯一零点，在根附近只验证导数的严格符号。这样，最精细的数值包围不再决定最优性的逻辑。
+
+\art{a-axial}{左图按参数段示意，横向不按比例，箭头表示 $A$ 的单调方向。$.502$ 左侧只需能量比较。右图以偶层轴向点的一个实际求和项说明端点包围。}
+
+\blk{引理 2（轴向证书）}
+$A(0.667)<-8.55$，且在 $0.08\le b\le0.502$ 上 $A(b)>-8.55$。
+$F(0.502)>0$，$F'<0$ 在 $[0.502,0.728]$ 成立，$F<0$ 在 $[0.728,1.043]$ 成立。此外
+\[
+ (4\cdot0.08)^6 M_{30}(0.08)^2<4\cdot8.55,\qquad
+ M_{30}(1.043)^2<12\cdot8.55.
+\]
+\proofstart
+在正参数区间 $[l,r]$ 上，对矩的每个非负项用端点夹住分母。盒内各标号以整数二次型给出 $\rho_s$，在固定分母下用向下和向上取整包围各项。盒外利用逆幂和尾界。例如若 $q_s\ge c\|m\|_\infty^2$，则在两个陪集的第 $j$ 个指标壳上，$M_{30}$ 的贡献至多为 $2(24j^2+2)c^{-3}j^{-6}$，高矩按上面的 $l^{-1}$ 控制。实际尾证书及取整到实数矩的推导依次见 \file{Boxes}、\file{Tail}、\file{MetricCode} 和 \file{Enclosure}。
+把正矩的各端代入 $F,F'$ 的正负项，直接比较 $M_{30}^2$ 与 $17.1M_{60}$ 即可验证能量项。区间覆盖与端点结果分别由 \file{AxialCert} 中的 \file{outer}、\file{positive}、\file{slope}、\file{right}、\file{smallBound}、\file{largeBound} 及 \file{trial} 给出。\qedmark
+
+\para{一次区间证明的展开}
+以 $0.080\le b\le0.089$ 为例。记 $U_{jk}(l)$ 和 $L_{jk}(r)$ 为左右端通过有限和与尾界得到的上、下包围。因 $M_{jk}$ 单调不增，只需检查
+\[
+ U_{30}(0.080)^2<17.1\,L_{60}(0.089).
+\]
+同理，检验 $F'<0$ 时，取左端的矩上界处理正项，右端的矩下界处理负项。充分条件是
+\[
+ 3U_{61}(l)U_{31}(l)+4U_{32}(l)U_{60}(l)
+ <7L_{62}(r)L_{30}(r).
+\]
+检验 $F<0$ 则用 $U_{61}(l)U_{30}(l)<L_{31}(r)L_{60}(r)$。这三个方向不可互换。端点的包围各自对整段有效，即使区间内部的导数没有单调性也无妨。
+\cert{三个区域的端点按千倍值列在下表。每行相邻两个整数界定一个闭区间。第一行的头一项对应 \file{AxialCert.outer80}。省略的部分是 \file{AxialNumbers} 中各端点的向外取整整数和，以及各行逐项的同类交叉相乘。}
+\begin{center}\small
+\begin{tabular}{@{}lp{10.4cm}@{}}\toprule
+待验证量 & 闭区间端点（乘 $1000$）\\\midrule
+$A>-8.55$ & 80, 89, 102, 116, 134, 156, 184, 216, 250, 284, 317, 348, 376, 401, 423, 442, 458, 472, 484, 494, 502\\
+$F'<0$ & 502, 522, 543, 565, 587, 610, 632, 654, 675, 694, 712, 728\\
+$F<0$ & 728, 743, 764, 793, 838, 910, 1043\\\bottomrule
+\end{tabular}
+\end{center}
+
+
+
+\subsection{外壳尾界和第一段的整数核算}
+现在把引理 2 中的包围具体化。在标号盒 $|i|,|j|,|k|\le N$ 以外，令 $m=\max(|i|,|j|,|k|)$，取 $N\ge4$。若最大值由 $i$ 取得，则
+\[
+ \rho\ge\tfrac34(i+\epsilon/3)^2
+ \ge\tfrac34(14m/15)^2\ge\tfrac35 m^2 .
+\]
+第一项由将 $j+\epsilon/3$ 配方得到。若最大值由 $j$ 取得，交换两个指标。若由 $k$ 取得，则 $|2k+\epsilon|\ge 2m-1\ge9m/5$。所以
+\[
+ q_s\ge c m^2,\qquad c=\min(3/5,3b).
+\]
+对 $M_{j k}$ 这里暂将下标 $j,k$ 用作矩的阶数，取 $j\ge3$。由 $n^2/q_s\le b^{-1}$，各项不超过 $b^{-k}(cN^2)^{3-j}(cm^2)^{-3}$。两个陪集合计的第 $m$ 壳有 $48m^2+4$ 个标号。故盒外之和至多为
+\[
+ T_{jk}(b,N)=\frac{18}{c^3(cN^2)^{j-3} b^k N^3}.
+\]
+这里用 $48m^2+4\le52m^2$ 和 $\sum_{m>N}m^{-4}\le\int_N^\infty x^{-4}\dd x$，再放宽 $52/3$ 至 $18$，不需要特殊函数的数值表。
+
+\para{把一个具体参数写成纯整数运算}
+对 $b=p_0/1000$，$D_s=3000\rho_s+3p_0n^2$ 是整数，$q_s=D_s/3000$。令 $G_0=10^{14}$，在 $N=7$ 盒中逐项求
+\[
+ I_{jk}(p_0)=\sum_{s\ne0}
+ \left\lfloor\frac{G_0\,3000^{j+k} n^{2k}}{D_s^{\,j+k}}\right\rfloor .
+\]
+此处求和限制在盒内，$k=0$ 的分子因子取一。至多 $2\cdot15^3=6750$ 项，每次下取整损失严格小于一。因此有
+\[
+ I_{jk}/G_0\le M_{jk}\le (I_{jk}+6750)/G_0+T_{jk}(b,7).
+\]
+
+\casework{在第一段 $[.080,.089]$，整数和为
+$I_{30}(80)=17212910573250154$ 与 $I_{60}(89)=205180780610140445$。代入上式并向外放宽得 $U_{30}<175.926$、$L_{60}>2051.807$。核对 $175.926^2<17.1\cdot2051.807$ 即完成这一整段。}
+\reader{附录中的 \file{hcp_check.py} 从三个整数坐标开始计算，直接按上面的取整规则复算 20 个能量区间、11 个斜率区间与 6 个右侧符号区间。每段比较用分数，打印的小数只作定位。}
+
+\subsection{如何把有限区域接到两条无穷尾}
+
+当 $b\le0.08$ 时，$b^3M_{30}(b)$ 逐项单调不减，而上下两颗轴向点给出 $M_{60}(b)\ge2/(4b)^6$。当 $b\ge1.043$ 时，$M_{30}$ 不增且 $M_{60}\ge6$。引理 2 的两个端点界分别排除两端。因此在 $[0.502,0.728]$ 上 $F$ 恰有一个零点 $b_*$。由 $A'$ 的符号，该点是全轴唯一最小点。令 $h_*=\sqrt{b_*}$，再按式 \eqref{scale} 求 $a_*$。后续只用试探能量
+\begin{equation}\label{trial}
+  e_*<-8.61106 ,
+\end{equation}
+由 \file{SharpTrial} 对具体试探点的有理估计给出。精细数值见附录。
+
+
+\para{左尾中的尺度抵消}
+容易误以为当 $b\downarrow0$、两层越来越近时，排斥必然趋于无穷。但这里每个 $b$ 都允许重新优化尺度，需要比较的是一个比值。对 $n\ne0$，
+\[
+ \frac{b^3}{(\rho+bn^2)^3}=\frac1{(\rho/b+n^2)^3}
+\]
+随 $b$ 不减。对 $n=0$ 且 $\rho>0$ 也成立。故 $M_{30}(b)^2/(2M_{60}(b))$ 由 $(4\cdot.08)^6M_{30}(.08)^2/4$ 控制。右尾则由六个水平近邻的固定分母下界控制。两条尾均不可能优于 $b=.667$ 的试探构型。
+
+\checkthis{$F$ 在 $.502$ 为正，至 $.728$ 已为负。在两端之间由连续性至少有一个零点，再由严格递减至多有一个零点。区间外的结论有的来自能量下界，有的来自一阶导数符号。证明没有宣称 $F$ 在整个正半轴都严格递减。}
+
+
+\subsection{把试探能量推进到所需精度}
+引理 2 中用 $-8.55$ 是为了定位极小点。后面的单侧估计需要更低的试探值。若没有足够的精度，两个分别可靠的单侧下界相加，仍可能不足以排除某个分支。下面说明式 \eqref{trial} 怎样得到，而不调用附录中对真实极小点的高精度定位。
+
+取 $b=1333/2000$。用上节同一取整法，将分母 $3000$ 换为 $6000$，使 $6000q=6000\rho+3999n^2$ 是整数。此时 $c=3/5$。对吸引部分 $M_{30}$ 需要一个下界，舍去盒外的正项即可。对 $M_{60}$ 需要上界，必须加回截断损失。两者用不同盒宽是有意的。
+\longtab{\begin{tabular}{@{}lrrl@{}}\toprule
+矩 & $N$ & 取整和 & 需要的方向\\\midrule
+$M_{30}$ &80&1445850617295380&下界\\
+$M_{60}$ &18&1213836418152378&上界\\\bottomrule
+\end{tabular}}
+因此只要核对
+\[
+ \begin{aligned} &\left(\frac{1445850617295380}{10^{14}}\right)^2\\ &\qquad
+ >17.22212\left(\frac{1213836418152378+2\cdot37^3}{10^{14}}
+              +T_{60}(1333/2000,18)\right).\end{aligned}
+\]
+消去正分母后是整数比较。由于 $A(b)$ 前有负号，这个方向给出 $A(b)<-8.61106$。最优值不大于试探值，无需声称 $1333/2000$ 就是最优参数。
+
+\sourcecheck{\file{SharpTrial.sharp_trial} 分开使用 $N=80$ 和 $N=18$ 的两组和。独立脚本中的 \file{trial} 也从未缩放的整数标签出发计算这两个值。}
+
+\clearpage
+\section{由能量确定短平移}
+只须处理 $e(X)\le e_*$ 的构型。记 $N_R$ 为以任意样品点为中心、闭半径 $R$ 内的其余粒子数。
+
+
+\subsection{从一个能量数值读出七个点数限制}
+在这一节，目标是对一个未知结构获得不依赖原始格基的约束。以一个极短键为例，$V(r)$ 在 $r$ 很小时很大，但别处的点是否可能通过吸引补偿这笔代价，并不能从一个键的势值判断。我们引入对任意有限点集都成立的正定核不等式。它允许别处的点自由移动，只保留能量总和和指定半径内的点数。
+
+\art{a-coord}{左右两侧分别表示配位数上界和下界。右图用单调性将已知下界延续到下一半径，不表示某个实际晶体恰好在这些半径出现新邻居。}
+
+\blk{引理 3（七个配位数不等式）}
+若 $e(X)\le-8.61$，则
+\[
+\begin{array}{c|rrrrrrr}
+R&0.872&0.891&1.080&1.100&1.135&1.150&1.230\\ \hline
+ N_R&0&\le1&\ge9&\ge10&\ge11&\ge11&\ge12 .
+\end{array}
+\]
+\proofstart
+取非负多项式谱 $P(t)=\sum p_jt^j$（只需在 $t\ge0$ 非负）。设
+\[
+ K(u)=\int_0^\infty te^{-t}P(t)\sinc(ut)\,\dd t,
+ \quad \sinc v=\sin(v)/v,\quad \sinc 0=1.
+\]
+球面上的平面波平均为 $\sinc$，因此任意有限集上的核总和非负，它是若干复指数和的模平方的非负平均。给定 $R$，证书取 $L>0,s>0,m\in\ZZ$，验证
+\[
+ K(r/s)\le LV(r)+m\,{\bf1}_{r\le R}\quad(r>0).
+\]
+在两个陪集的整数盒 $[-n,n]^3$ 上应用此式并除以点数。固定指标差 $v$ 的可用比例为 $\prod_i(1-|v_i|/(2n+1))_+$，逐项趋于一，且右端有绝对可和上界。两种根的势和相同，故
+\begin{equation}\label{count}
+ 0\le 2Le(X)+K(0)+mN_R.
+\end{equation}
+这里取极限的是比较式右侧，因而不需事先假定核在周期点集上绝对可和。
+
+
+\subsection{正定性如何传到一个无限周期点集}
+\para{球面平均}
+记 $d\sigma$ 为归一化球面面积测度，即总质量为一。把 $z\ne0$ 的方向选为北极，用纬向余弦 $u=\cos\theta$ 积分。则
+\[
+ \int_{\mathbb S^2}\exp(\ii t\,z\cdot\omega/s)\,\dd\sigma(\omega)
+ =\tfrac12\int_{-1}^1\cos(t\|z\|u/s)\,\dd u
+ =\sinc(t\|z\|/s).
+\]
+虚部的积分因奇性为零，$z=0$ 时直接取一。给定有限点集 $Y$，展开模平方得
+\[
+ \sum_{x,y\in Y}\sinc(t\|x-y\|/s)=
+ \int_{\mathbb S^2}\left|\sum_{x\in Y}e^{\ii t\,x\cdot\omega/s}\right|^2
+ \dd\sigma(\omega)\ge0 .
+\]
+再乘 $te^{-t}P(t)$ 积分。这是非负权，即使 $P$ 的某些幂系数为负也成立，条件只要求多项式在整个非负半轴取值非负。因 $|\sinc|\le1$ 和指数衰减，各个积分绝对收敛。
+
+\art{sinc}{左图为球面带的截面示意，带的面积等于 $2\pi\Delta z$。右图为平均平面波的径向函数。曲线可以取负，正定性约束的是矩阵二次型。}
+
+\para{有限盒边界付出的代价}
+取 $Q_n=[-n,n]^3\cap\mathbb Z^3$，以及 $Y_n$ 为两套陪集上指标在 $Q_n$ 的点。相同的整数差 $k$ 在一条坐标轴上有 $(2n+1-|k_i|)_+$ 种取法。固定首尾的陪集标记 $\epsilon,\delta$，以
+\[
+ f_{\epsilon\delta}(k)=L V(\|Bk+(\delta-\epsilon)d\|)
+       +m{\bf1}_{\|Bk+(\delta-\epsilon)d\|\le R}
+\]
+表示比较式右端，在自项 $(\epsilon=\delta,k=0)$ 把它定义为零。于是
+\[
+ 0\le K(0)+\tfrac12\sum_{\epsilon,\delta=0}^{1}\sum_{k\in\mathbb Z^3}
+ \prod_{i=1}^3\left(1-\frac{|k_i|}{2n+1}\right)_+ f_{\epsilon\delta}(k).
+\]
+因为 $|Y_n|=2(2n+1)^3$，前面的 $1/2$ 正好平均两个起点轨道。对固定的 $k$，乘积趋于一。它的绝对值始终不超过一，而 $\sum_k|f_{\epsilon\delta}(k)|$ 有限。闭球指示项在一个固定格内只有有限个非零项。故可用控制收敛定理。
+
+\art{translate}{左图举六个连续标号的例子。相差三的有序配对只有三组。右图显示固定差值的重叠比例随盒宽趋于一，三维时取三条坐标轴比例的乘积。}
+
+如果不使用控制收敛定理，也可先固定一个大指标盒，使 $\sum|f_{\epsilon\delta}|$ 的盒外尾小于任给的 $\delta_0$。盒内只有有限个乘积，都趋于一。盒外误差由同一个 $\delta_0$ 控制。先让 $n$ 趋于无穷，再令 $\delta_0\downarrow0$，得到同样结论。取极限以后，两轨道的行和相同，故得到式 \eqref{count}。
+
+\checkthis{此处没有将核 $K$ 的无穷格点和直接写成非负数。若一个辅助核在无穷格上不绝对可和，先对它单独取极限会产生额外证明义务。我们只对已知可和的比较式右端取极限。}
+
+\subsection{七个核怎样变成可复算的整数题}
+
+下面给出七次实轴检验的统一算法。由分部积分，对 $u>0$ 有
+\[
+ K(u)=u^{-1}\operatorname{Im}\sum_j\frac{p_jj!}{(1-\ii u)^{j+1}},
+ \qquad K(0)=\sum_jp_j(j+1)!.
+\]
+取 $x=(r/s)^2$，乘正分母后，分别在 $[0,(R/s)^2]$ 与其右侧验证整数多项式非负。有限区间 $[a,b]$ 代入 $x=(a+bt)/(1+t)$，乘 $(1+t)^{\deg}$。末射线代入 $x=a+t$。若系数非负便可覆盖全区间，端点由连续性给出，必要时分割再检验。同样处理 $P$。
+七组整数数据按半径千倍数命名为 \file{Ball872} 至 \file{Ball1230}。前两组 $m<0$ 给出上界，后五组 $m>0$ 给出下界。将 $e(X)\le-8.61$ 代入式 \eqref{count} 并取整数界，见 \file{Coordination} 与 \file{Tight}。\qedmark
+
+
+
+\para{写出通分后的分子}
+令 $d_P=\deg P$、$n=d_P+1$、$D_0(x)=(1+x)^n$。把上式各项乘共轭，利用 $(1+\ii u)^{j+1}$ 的奇次部分，可取
+\[
+ N_0(x)=\sum_{j=0}^{d_P}p_j j!(1+x)^{n-j-1}
+ \sum_{k=0}^{\lfloor j/2\rfloor}(-1)^k\binom{j+1}{2k+1}x^k .
+\]
+于是 $K(u)=N_0(u^2)/D_0(u^2)$，且 $N_0(0)=K(0)$。用 $j=0$ 的常数谱试验，得到 $1/(1+u^2)$，与直接积分一致。这个简单例子可用来检查虚部符号和尺度。
+
+记 $a_0=L/s^{12}$、$b_0=2L/s^6$。用正因子 $x^6 D_0(x)$ 清分母，得到两个目标多项式
+\[
+ Q_\nu(x)=(a_0-b_0x^3+\nu x^6)D_0(x)-x^6N_0(x).
+\]
+内段取 $\nu=m$，外段取 $\nu=0$。两张证书均包括分界点，式 \eqref{count} 在分界处用内段。$x=0$ 的多项式值仅为闭区间证明服务，不在自项使用 $V(0)$。
+
+\art{interval}{左图给出只检查端点会犯错的最简单例子。右图把 $[0,2)$ 映到参数 $z\ge0$，右端点由极限补齐。这个变换可以作用于每一个子段。}
+\para{一次有界段比较的实际算法}
+设系数按升幂排列为 $c_0,\ldots,c_d$，端点是 $l/g,h/g$。令 $A_d(z)=c_d$，从 $j=d-1$ 降到零递推
+\[
+ A_j(z)=(l+hz)A_{j+1}(z)+c_j[g(1+z)]^{d-j}.
+\]
+归纳得 $A_0(z)=[g(1+z)]^d Q((l+hz)/(g(1+z)))$。因此 $A_0$ 的系数全非负足够。射线上把 $l+hz$ 换为 $l+gz$，$g(1+z)$ 换成常数 $g$ 即可。若某项系数为负，这个检验没有结论，仍可分段。通过所有子段后必须另核对它们在实轴上首尾相接。
+
+\longtab{\begin{tabular}{@{}rrrrrr@{}}\toprule
+$1000R$&谱次数&$s^2$&谱段&内段&外段\\\midrule
+872&31&$4$&84&1&31\\
+891&21&$81/25$&42&1&22\\
+1080&23&$361/100$&49&5&23\\
+1100&25&$361/100$&55&6&17\\
+1135&23&$361/100$&51&6&26\\
+1150&19&$289/100$&40&6&18\\
+1230&17&$81/25$&26&5&15\\\bottomrule
+\end{tabular}}
+\reader{将附包中七个 \file{Ball} 文件看作整数表即可。独立脚本 \file{balls.py} 只从这些文件读出数字，按上面的公式重新通分、检查每个系数并核对两边的分界点。原实现对分母的存储方式不会改变这个复算法。}
+
+
+\para{由连续核得到整数信息}
+式 \eqref{count} 意味着 $mN_R\ge17.22L-K(0)$。令 $\theta=(17.22L-K(0))/m$。当 $m<0$ 时 $N_R\le\theta$，当 $m>0$ 时 $N_R\ge\theta$。例如第一组给出 $0.9858\le\theta<0.9859$，半径内的其余点数是非负整数，便只能等于零。第三组给出 $\theta\ge8.0688$，于是至少有九个点。
+\[
+\begin{array}{c|rrrrrrr}
+1000R&872&891&1080&1100&1135&1150&1230\\\hline
+\lfloor10^4\theta\rfloor&9858&18822&80688&90887&100280&102328&110085
+\end{array}
+\]
+\cert{表中一行可由各个 \file{Ball} 文件的 \file{origin_value}、$L,m$ 作一次有符号整数除法复算。较长的工作在这些文件的 \file{spec}、\file{inside}、\file{outside}，分别证明谱、内段和外段的多项式非负。对阈值 $r=R$ 使用内段。}
+\why{九个短邻居未必是平移格向量。要证明有一条短平移，必须先限制另一陪集最多能供应几个邻居。下面的模二论证只用三维中有八种奇偶组合。}
+
+
+\subsection{由短点对变成短平移}
+\art{a-parity}{左图说明短平移成对出现。右图假设两个异陪集点的整数指标有相同奇偶性，取中点 $z$ 和半差 $w$。右图只画代数关系，未强加实际的最短距离限制。}
+
+\blk{引理 4（约化平面）}
+存在平移格的两条向量 $u,v$，构成其所在平面的整数基，且
+\[
+ 0.891<\|u\|\le1.080,\qquad
+ \|u\|\le\|v\|\le1.135,\qquad 0\le2\langle u,v\rangle\le\|u\|^2.
+\]
+\proofstart
+非零平移成正负对，故其长度严格大于 $0.891$。若闭半径 $1.230$ 内两个异陪集点的整数标号模二相同，则它们为 $z+w,z-w$，其中 $z\in d+L$，$w\in L$。若 $w\ne0$，平行四边形恒等式给出
+\[
+ 1.230^2\ge\|z\|^2+\|w\|^2>0.872^2+0.891^2>1.230^2,
+\]
+矛盾。故异陪集点至多八个。半径 $1.080$ 给出最短非零平移 $u$，半径 $1.135$ 至少给出三个非零平移。取除 $\pm u$ 外最短的 $v$。最短性保证 $u$ 原始，$2\|u\|>1.135$，所以 $v$ 不平行于 $u$。改变符号并比较 $v-u$ 与 $v$ 得最后一式。
+
+平面内任意格点扣去整数倍 $u,v$ 后可写成 $\alpha u+\beta v$，其中 $|\alpha|,|\beta|\le1/2$。由约化条件其长度平方不超过 $(2\|u\|^2+\|v\|^2)/4<\|v\|^2$。若 $\beta\ne0$ 则违反 $v$ 的选取，若 $\beta=0$ 则由 $u$ 最短得余向量为零。故它们是平面整数基。法向投影在有界区间内只有有限多个值，因为可以先将平面分量约化到有界平行四边形，再用格的离散性。取最小正法向周期就把 $u,v$ 补成原格整基。\qedmark
+
+
+
+\para{把模二这一步写成坐标计算}
+设异陪集两点是 $d+Bk_1,d+Bk_2$，且 $k_1-k_2\in2\mathbb Z^3$。那么
+\[
+ z=d+B(k_1+k_2)/2,\qquad w=B(k_1-k_2)/2 .
+\]
+$z$ 在异陪集内，所以它不等于原点。$w$ 是格向量，只要两点不同就非零。第一个阈值给 $\|z\|>.872$。若 $\|w\|\le.891$，则 $\pm w$ 为两颗不同的近邻，违反第二个阈值。平行四边形恒等式给出
+\[
+ \frac{\|z+w\|^2+\|z-w\|^2}{2}
+   >.760384+.793881=1.554265>1.5129.
+\]
+故两点都在闭半径 $1.230$ 内不可能。三维整数向量每个坐标有奇偶两种选择，一共至多八种，因而至多八个异陪集短点。
+
+\para{第二条独立平移为何存在}
+在半径 $1.135$ 内至少有 $11-8=3$ 个本格非零点。本格非零短点成正负对，因此至少有四个。沿最短向量 $u$ 所在方向，格点构成一维离散子群。若存在非整数倍 $tu$，取最近整数 $m$，则 $(t-m)u$ 为更短的非零格矢，矛盾。由于 $2\|u\|>1.135$，沿该方向只有 $\pm u$ 可入球。剩下至少一对给出独立的 $v$。
+
+\art{a-basis}{示例格基由 $u=(1,0)$ 和 $v=(.31,.96)$ 生成。左图把第二条基矢换成较长的 $v+2u$。右图取最短的独立代表，虚线表示在 $u$ 方向上投影不超过半个基长。}
+\para{面格和全格的差别}
+若只是找出两个线性独立向量，它们生成的面格可能漏掉同一平面上的其他整数点。比如 $\mathbb Z^2$ 中 $(1,0),(0,2)$ 就漏掉 $(0,1)$。引理 4 的余向量论证确保面内没有这种遗漏。令 $\nu$ 是所取平面的单位法向。对任意 $M>0$，把满足 $|\nu\cdot t|\le M$ 的格点沿 $u,v$ 分别减去整数倍，得到面内系数都在 $[0,1]$ 的代表。这些代表落在紧棱柱中，只有有限多个，所以法向投影在每个有界区间内都离散。
+
+满秩性保证某个投影不为零。取最小正投影 $T_0$ 及实现它的格矢 $w$。任意 $t\in L$ 减去 $\lfloor(\nu\cdot t)/T_0\rfloor w$ 后，法向投影属于 $[0,T_0)$，按最小性只能为零。这时它属于已经证明完整的面格，故 $u,v,w$ 确实是不重不漏的整数基。整个构造尚未用到任何六角对称性。
+
+\clearpage
+\section{两侧层隙与远层级数}
+
+\subsection{为什么两种层严格交替}
+从本节起 $a,b$ 是约化面格在正交坐标中的长度参数，$b$ 表示行距。第三节的轴比平方不再使用。将平面向量 $u$ 放在第一坐标轴上，选取第二坐标的正向使 $v$ 的第二分量为正。图 \ref{fig:a-round} 中的舍入只提供一个距离上界，无需算出真正的最近格点。
+\art{a-round}{两次舍入。先选最近的一行，再沿这一行选最近的点。水平误差不超过 $a/2$，竖直误差不超过 $b/2$。矩形是误差保证，不要求它是 Voronoi 胞。}
+
+取正交坐标使 $u=(a,0)$，$v=(c,b)$，$b>0$，写 $\mathcal A=ab$。先对第二坐标再对第一坐标舍入，任意面内点距面格的平方至多
+\[
+ (a^2+b^2)/4\le (1.080^2+1.135^2)/4<0.6137.
+\]
+异陪集的点若距本层的高度为 $g$，则 $g^2>0.872^2-0.6137>0.382^2$。故两类平行层严格交替。向上和向下最近异层的正高度记为 $g_A,g_B$，其和等于法向周期。每侧偏移先模面格约化到平行四边形，再按两三角形之一写成
+$\pm(\alpha u+\beta v)$，其中 $\alpha,\beta\ge0$，$\alpha+\beta\le1$。两侧符号独立，层距可不相等。第三格矢的平行分量由上下两偏移之差给出，模面格的变化只引起重标号。这一步与 \file{Cap}、\file{Layers} 中的双射相对应。
+
+
+
+若给定投影 $(x,y)$，先取 $j$ 为 $y/b$ 的最近整数，再取 $i$ 为 $(x-jc)/a$ 的最近整数。则
+\[
+ |y-jb|\le b/2,\qquad |x-jc-ia|\le a/2.
+\]
+故即使 $v$ 含剪切分量 $c$，到 $iu+jv$ 的误差上界仍不含 $c$。定理中的两类粒子在同一高度时将只有水平距离，不足以保持 $.872$ 的分离。对任一异层，存在一个本层格点使三维距离平方不超过 $g^2+.6137$，所以 $g^2>.146684>.145924$。对两侧同时应用得到 $g_A,g_B>.382$，并有 $g_A+g_B>.764$。
+
+\art{a-stack}{左图示意两类平行层的高度序列。第三条格矢可以带面内分量。右图将落在平行四边形另一半的投影同时减去 $u,v$，得到负号代表。}
+
+\para{层标号的具体构造}
+以含原点的层为第零层。设第三个格基向量为 $w$，法向分量为 $T_0>0$。取异陪集代表 $d_+$ 使法向分量落在 $[0,T_0)$。前面的距离估计排除了零。故 $d_-=d_+-w$ 恰在下方相邻层，$g_A+g_B=T_0$。每个点可唯一写成
+\[
+ i u+j v+k w\quad\text{或}\quad i u+j v+k w+d_+,\qquad i,j,k\in\ZZ .
+\]
+对 $d_+$、$d_-$ 可分别加上面内整平移，同时把 $w$ 改成两者之差。新旧 $w$ 相差面内整平移，故生成同一格。把两投影系数先移到 $[0,1)^2$，若二者的和大于一就同时减一，所得系数的相反数便满足三角形约束。由此可见，两个符号只是在重新标号时产生的选择，尚不能断言两侧孔位相同。
+\why{我们要给能量作下界。远处每一层含无穷多点，直接删去会漏掉吸引作用。下面把负势写成高斯的积分，利用行间剪切不改变一行的统一上界，先控制一整层，再控制所有远层。}
+
+\subsection{单个远层的统一下界}
+以下使用平方距离势 $W(q)=q^{-6}-2q^{-3}$。对 $q>0$ 逐项积分有
+\[
+ -W(q)=\int_0^\infty t^2(1-t^3/120)e^{-qt}\,\dd t.
+\]
+将括号取正部只增加右端。对一行间隔 $a$ 的高斯求和，Poisson 展开给出
+\[
+ \sum_{i\in\ZZ}e^{-t(ai+x)^2}\le
+ \frac{\sqrt\pi}{a\sqrt t}\left(1+2\sum_{k\ge1}e^{-\pi^2k^2/(ta^2)}\right).
+\]
+记括号为 $H_a(t)$。先对每行、再对行间求和，得到任意横向偏移下的上界 $\pi H_a(t)H_b(t)/(t\mathcal A)$。行间剪切只改变第一次求和的 $x$，不改变估计。因此高度 $z>0$ 的任意一层的势和至少为 $-\pi f(z)/\mathcal A$，只要
+\[
+ \int_0^\infty t e^{-z^2t}(1-t^3/120)_+H_a(t)H_b(t)\,\dd t\le f(z).
+\]
+以上先对有限方形部分和作上界，再由绝对收敛取极限。
+
+
+\known{上述 Poisson 求和只作用于一维高斯。函数 $e^{-t x^2}$ 与其 Fourier 变换都快速衰减，故两边绝对收敛。平移产生模为一的相位，配对 $k$ 与 $-k$ 后以 $\cos\theta\le1$ 即得显示的不等式。取正部后所用求和与积分的交换也可直接由非负函数的 Tonelli 定理得到。}
+
+
+\para{由热核计算看清每个系数}
+由 $\int_0^\infty t^j e^{-qt}\dd t=j!q^{-j-1}$，前一项在 $j=2$ 时给出 $2q^{-3}$，后一项在 $j=5$ 时给出 $q^{-6}$。因此在转向正部时放大的量是吸引的上界。由于最终对 $W$ 取下界，这个方向是必需的。
+
+对于面格的一个固定行 $j$，平移后的横坐标是 $ia+jc+x$，纵坐标是 $jb+y$。先固定 $j$，将一维 Poisson 展开的每个余弦相位替换为一。右边不再出现 $jc+x$，所以可在求 $j$ 的和之前提出。再对纵坐标求和得到
+\[
+ \sum_{i,j} e^{-t[(ia+jc+x)^2+(jb+y)^2]}
+ \le\frac{\pi}{ab\,t}H_a(t)H_b(t).
+\]
+面外高度 $z$ 对每个项贡献同一个 $e^{-tz^2}$。原积分里的 $t^2$ 被面内求和消去一次，留下一次幂。这解释了下文 $z^{-4}$ 而不是 $z^{-6}$ 的远层尺度。
+
+\art{a-gauss}{左图为带剪切的三行格点，每行只差一个横向相位。右图取 $a=1$，截取 $-8\le i\le8$ 显示三个高斯行和。严格上界由全级数的 Poisson 展开给出。}
+
+\blk{引理 5（远层上包）}
+在上述约化面格范围，可用下列两种函数。令
+\[
+ C_T(z)=\frac{1-(1+Tz^2)e^{-Tz^2}}{z^4}.
+\]
+第一种为 $f_{\rm r}=0.400 C_{4.4}+0.621 C_5$。若 $\eta\ge0$ 且
+$0.002832(a^6+b^6)+\eta\le1/120$，还可用
+\[
+ f_\eta(z)=z^{-4}-24\eta z^{-10}+1260\eta^2 z^{-16}.
+\]
+这里第二式在 $\eta=0$ 时指 $z^{-4}$。两类上包在 $z\ge0.764$ 上凸，在 $z\ge1.146$ 时至多为 $c_fz^{-4}$，第一类取 $c_f=1.021$，第二类取 $c_f=1$。
+
+\proofstart
+将高斯级数的非零模用上包代入正部权重。第一种界所需的分段高度是 $1.021$、$0.621$、$0$，分点为 $4.4,5$。第二种由
+$(1-t^3/120)_+ H_aH_b\le 1-\eta t^3+\eta^2t^6/4$
+的积分比较给出。相应高斯估计、分段不等式与积分比较分别见 \file{Theta}、\file{Heat}、\file{HeatIntegral} 与 \file{LayerBound} 的 \file{valid_rough}、\file{valid_fine}。用 $\int_0^\infty t^k e^{-z^2t}\dd t=k!z^{-2k-2}$ 即得三项系数。第二式的二阶导数乘 $z^{18}$ 为
+$20z^{12}-2640\eta z^6+342720\eta^2\ge0$。第一式的导数界及两式的远端界见 \file{FarConvex}、\file{FarTail}。\qedmark
+
+
+\para{远层系数的来源}
+设 $v=\pi^2/(ta^2)$。在正部权不为零时 $t\le5$，故 $v\ge1.5$。因 $k^2\ge1+3(k-1)$，有
+\[
+ H_a(t)-1\le\frac{2e^{-v}}{1-e^{-3v}}
+ \le\frac{54}{0.988e^3\pi^6}a^6t^3\le0.002832a^6t^3 .
+\]
+第二步用了 $v^3e^{-v}\le27e^{-3}$ 与 $e^{-3v}\le0.012$。对 $b$ 同样成立。注意 $a\le1.080$ 而 $b\le1.135$，所以两个系数可分别放宽到 $A_0=0.004495$ 与 $B_0=0.006055$。设 $y=t^3$。在 $0\le y\le120$ 上只须估计
+\[
+ 1+(A_0+B_0-1/120)y+
+ (A_0B_0-(A_0+B_0)/120)y^2-A_0B_0y^3/120 .
+\]
+舍去负三次项，对二次式配方得上界 $1.021$。在 $y\ge4.4^3$ 上保留三次项，此多项式递减，代入左端给出 $0.621$ 的上界。$y>120$ 时原权为零。这样两段常数可写成 $0.400{\bf1}_{t\le4.4}+0.621{\bf1}_{t\le5}$。
+
+若直接保留实际系数 $A_0=0.002832a^6,B_0=0.002832b^6$，且两者之和不超过 $1/120-\eta$，则一次系数至多为 $-\eta$，二次和三次系数均非正。故在支撑内可用 $1-\eta y$，再增加 $\eta^2y^2/4$，使右侧成为处处非负的平方。这一步保证在支撑外也可以直接积分。
+\skipcalc{令 $u=Tz^2$，则 $z^6C_T''(z)=20-e^{-u}(20+20u+10u^2+4u^3)$。在本节范围 $u\ge1$，用 $e^u\ge1+u+u^2/2+u^3/6+u^4/24$ 得非负。精细式的二阶导数是关于 $z^6$ 的二次式，对 $\eta>0$ 判别式为负。对 $z\ge1.146$ 用 $1260\eta\le24z^6$ 即得精细式远端上界。}
+
+
+\art{a-profile}{左图用 $a=1.080,b=1.135$ 的高斯行和示意谱权与粗上界。右图比较两种标量上界的函数形状。是否允许选用 $\eta=.0028$ 还要另行检验面格条件，两图不把这组参数当作同一可行面格。}
+
+\subsection{按层配对而不要求对称}
+自中心向两侧数第 $j$ 层，正高度 $z_j^+,z_j^-$ 位于 $jg_A,jg_B$ 之间，和为 $j(g_A+g_B)$。这是交替累加两个层隙的直接结果。对 $j\ge2$ 用凸函数的割线不等式得到
+\[
+ f(z_j^+)+f(z_j^-)\le f(jg_A)+f(jg_B).
+\]
+记 $S_0$ 为中央层除中心外的势和，$S_1(A)$ 为一侧相邻层的势和。取
+\begin{equation}\label{side}
+ U(P,A)=\tfrac12 S_0+S_1(A)-\frac{\pi}{\mathcal A}
+ \left[f(2g_A)+\frac{0.019824c_f}{g_A^4}\right].
+\end{equation}
+对 $B$ 同样定义。常数来自 $\sum_{j\ge3}j^{-4}<0.019824$，可用有限有理和及对凸函数 $x^{-4}$ 的中点积分上界复核。逐层相加并取极限得
+\begin{equation}\label{pair}
+ U(P,A)+U(P,B)\le 2e(X).
+\end{equation}
+若多个上包同时可用，按同一平面选择，保证两侧使用同一配对估计。见 \file{FarPair}、\file{Split} 和 \file{Reduction}。
+
+
+\art{a-pair}{取 $g_A=.99,g_B=.57$，两侧第三层实际高度为 $2.55,2.13$。放宽后的端点是 $1.71,2.97$。右图以 $z^{-4}$ 展示同和两点的割线估计，实际证明应用于选定的 $f$。}
+\para{逐层配对的代数}
+若 $j=2m$，两侧高度均为 $m(g_A+g_B)$。若 $j=2m+1$，两侧高度依次为 $(m+1)g_A+mg_B$ 与 $mg_A+(m+1)g_B$。相对 $x=jg_A,y=jg_B$ 而言，两高度分别可写成
+\[
+ \lambda x+(1-\lambda)y,\qquad(1-\lambda)x+\lambda y
+\]
+其中偶层 $\lambda=1/2$，奇层 $\lambda=(m+1)/(2m+1)$。分别使用凸性再相加，右侧 $f(x)$ 与 $f(y)$ 的系数均为一。若两侧层隙恰好相同，上式仍成立，不需要除以 $g_A-g_B$。
+
+\para{为何第二层单列}
+从 $j=2$ 起高度大于 $.764$，所以可以用凸性。从 $j=3$ 起高度大于 $1.146$，还可用统一的逆四次幂上界。把这两种阈值混在一起，会在最小允许层隙处误用尾界。用凸函数的中点不等式，
+\[
+ \sum_{j=3}^{\infty}j^{-4}
+ \le \sum_{j=3}^{12}j^{-4}
+     +\int_{12.5}^{\infty}t^{-4}\dd t
+ =\sum_{j=3}^{12}j^{-4}+\frac{1}{3(12.5)^3}.
+\]
+为给出更宽裕的取整余量，将 12 提至 40。用 40 的有理式直接得到小于 $.019824$。两侧各自取出 $g_A^{-4}$ 和 $g_B^{-4}$ 后，余下正是式 \eqref{side} 的尾常数。
+
+\checkthis{此处 $U(P,A)$ 是把远层分配到两侧以后的下界表达式，未声称它单独约束向上一侧的真实远层能量。后续用的是两侧之和。这个区别允许 $g_A$ 和 $g_B$ 有限而不相等。}
+
+
+\clearpage
+\section{六变量闭盒检验}
+
+\subsection{用平方距离替换角度和坐标}
+\art{a-six}{所有点沿法线投到参考面。橙色菱形是相邻层点的投影。左图三条线段的水平长度平方都要加层高平方，才是 $J,M,N$。右图蓝线在平面内，橙色虚线对应跨层键。}
+
+令 $X_0=\|u\|^2$，$Y_0=\|v\|^2$，$D=2\langle u,v\rangle$。反射整层不会改变层势，故可用符号为正的三角形代表偏移。先将层高截为 $\widehat g=\min(g,1)$。当 $g>1$ 时，该层距离平方均至少为一，$W$ 在此范围不减，降低高度给出下界。记三条邻层平方距离为 $J,M,N$，对应平面格点 $0,u,v$。置 $p=\alpha u+\beta v$，则
+\begin{align}
+ q_0(i,j)&=i^2X_0+j^2Y_0+ijD,\nonumber\\
+ q_1(i,j)&=J+q_0(i,j)-i(J+X_0-M)-j(J+Y_0-N).\label{stencil}
+\end{align}
+两个可选的第六平方距离为
+$Z=X_0+Y_0-D$ 和 $Z'=M+N-J+D$。写
+$\delta_\tau=\sum_{q\in\mathcal B_\tau}(q-0.943)^2$，其中有重数的六元组为
+\[
+ \mathcal B_0=(X_0,Y_0,J,M,N,Z),\quad
+ \mathcal B_1=(X_0,Y_0,J,M,N,Z').
+\]
+零号对应三角平面，一号对应正方平面。
+
+
+
+\para{六个数如何恢复全部平面数据}
+本节中的 $N$ 是一条键的平方距离，与前面盒宽或点数的记号无关。设平面投影 $p=\alpha u+\beta v$。由
+$M-J=\|p-u\|^2-\|p\|^2$，有 $2p\cdot u=J+X_0-M$。同理 $2p\cdot v=J+Y_0-N$。将 $\|iu+jv-p\|^2+\widehat g^2$ 的交叉项逐项代回就得到式 \eqref{stencil}。特别地
+\[
+ q_0(1,-1)=X_0+Y_0-D,\qquad q_1(1,1)=M+N-J+D .
+\]
+这两条斜键中哪一条接近势阱，决定后面用哪一种近邻标号。
+
+令 $l_1=J+X_0-M,l_2=J+Y_0-N$，以及 $\Delta=4X_0Y_0-D^2$。约化给出 $\Delta\ge3X_0^2>0$。直接解二元方程得
+\[
+ \alpha=\frac{2Y_0l_1-Dl_2}{\Delta},\qquad
+ \beta=\frac{2X_0l_2-Dl_1}{\Delta},\qquad
+ \widehat g^2=J-\tfrac12(\alpha l_1+\beta l_2).
+\]
+若其中任何一个分子条件与 $\alpha,\beta\ge0$、$\alpha+\beta\le1$ 冲突，这个点就不必进入势和估计。反之，以 $u=(\sqrt{X_0},0)$、$v=(D/(2\sqrt{X_0}),\sqrt{\Delta/(4X_0)})$ 构造的面格具有恰好这些 Gram 数据。真实输入与变量盒之间因而有一条可检查的坐标变换。
+
+\casework{取同一近键平方 $s_0=.943$。理想三角层满足 $X_0=Y_0=J=M=N=D=s_0$，解出 $\alpha=\beta=1/3$、$\widehat g^2=2s_0/3$，此时 $Z=s_0,Z'=2s_0$。正方形层则保持前五个数，取 $D=0$，解出 $\alpha=\beta=1/2$、$\widehat g^2=s_0/2$，此时 $Z=2s_0,Z'=s_0$。两种情形正好交换了第六条短键。}
+
+\why{六个变量有两项用途。每个实点的距离平方都是它们的仿射函数，所以盒内距离有严格上下界。另一方面，面格面积与层高也由它们给出，因而可以在同一盒上估计无穷余项。}
+\para{截高的完整方向}
+降低超过一的高度也会改变式 \eqref{side} 的远层项。两种 $f$ 都在 $[0.764,\infty)$ 上凸且趋于零，故非增。否则存在正斜率割线，向右延伸将迫使函数无界。所以把 $g$ 降至一会使 $f(2g)$ 和 $g^{-4}$ 增大，加负号后是下界。降高之后本层距离仍至少为一，分离检验没有被破坏。
+
+\blk{引理 6（单侧闭盒证书）}
+对所有允许的面格和一侧的层数据，
+\begin{equation}\label{dich}
+ U\ge-8.593 \quad\text{或}\quad
+ \exists\tau\in\{0,1\},\quad U\ge-8.629+4\delta_\tau .
+\end{equation}
+这里 $U$ 使用 \file{Reduction} 规定的上包，$\delta_\tau$ 使用截高坐标。
+
+\proofstart
+以下明确给出证书检验所依赖的实数语义。用百万分之一为格点单位记录闭盒端点。$Y_0$ 的三个根区间为
+$[0.793881,0.99]$、$[0.99,1.04]$、$[1.04,1.288225]$。
+其余坐标及相关约束由 \file{Parameters}、\file{CoverBox} 和 \file{ApplyScreen} 给出。由式 \eqref{stencil}，每个平方距离在盒上的上下端均可由系数符号与端点得到。面内 Gram 矩阵和右端分别为
+\[
+ G=\begin{pmatrix}X_0&D/2\\D/2&Y_0\end{pmatrix},\qquad
+ w=\tfrac12(J+X_0-M,\ J+Y_0-N)^{\top}.
+\]
+$\det G>0$，故 $G^{-1}w=(\alpha,\beta)^{\top}$，
+$\widehat g^2=J-w^{\top}G^{-1}w$。这些关系可以清除正分母后收紧端点。每次二分取闭子盒的并，收紧只用必要条件。弃去叶盒须证明与约束不相容。
+
+在非空叶上，七个候选平方距离逐一计入。中央层的正负成对项在半行中各合成一次。对下界中的平方偏差项，将它随同相应键的势一并比较。其余有限项用固定模板，盒外项以可和上界扣除。远层按式 \eqref{side} 处理。下表列出从整数检验到实数结论的对应位置。
+\begin{center}\small
+\begin{tabular}{@{}lp{8.15cm}@{}}
+\toprule
+正式证明文件 & 对应的全域断言\\\midrule
+\file{TreeCode}, \file{CoverBox}&合法二分或收紧不丢失任何可行点。\\
+\file{BondProof}, \file{PanelProof}&七个候选项及其余 246 项的区间下界。\\
+\file{ZoneProof}, \file{Bill}, \file{Temperature}&面内投影、有限模板余项、面积和远层估计。\\
+\file{ScreenProof}, \file{ApplyScreen}&通过叶上的整数检验得到式 \eqref{dich}，并覆盖根域。\\
+\file{Grid}, \file{TwoSite}&将三棵实际树的检查结果代入以上通用推导。\\\bottomrule
+\end{tabular}
+\end{center}
+从叶向根做结构归纳即可。三树共用 329 个证明分块，合计 57,959 个叶子。用于重建的精确分割、叶参数及全部数值比较包含在附包中，叶子数量本身不作推理前提。\qedmark
+
+
+
+\para{为什么要用带偏差的第二种结论}
+如果只证明 $U\ge-8.629$，两个单侧界相加给出的每粒子界仍是 $-8.629$，未能达到 HCP 能量。引理 6 的用途是把可能违反极小性的一切构型送进少数小邻域。对远离这些邻域的盒，第一种界已足够。对邻域内的盒，要求第二种界以平方偏差计价。后文的局部分析才在这些盒内补足最后的差距。
+
+若上侧满足第一种界，下侧最多还能降到 $-8.629$，合计下界恰为 $-17.222$。而式 \eqref{trial} 给 $2e_*<-17.22212$。正因为两侧各有共同底线，才不必对两个独立的三维层偏移同时做九维枚举。这个降维仍保留了两侧共享同一平面数据的约束。
+
+\subsection{展开引理 6 的闭盒检验}
+\para{第一步，覆盖原始范围}
+六个坐标依次为 $(X_0,Y_0,J,M,N,D)$。对三棵树，除 $Y_0$ 的范围外，统一取
+\[
+ \begin{aligned}
+ .793881\le X_0\le1.166400,\quad &0\le D\le1.166400,\\
+ .760384\le J\le2.290000,\quad &.760384\le M,N\le3.455000 .
+ \end{aligned}
+\]
+前两界来自引理 4。因为投影在 $0,u,v$ 的凸包中，它的范数至多为 $\|v\|$。至 $u$ 或 $v$ 的距离平方至多为 $X_0+Y_0$，这是由 $D\ge0$ 和平方范数的凸性得到的。加上不超过一的高度平方即得余下上界，下界是 $.872^2$。覆盖还要保留 $X_0\le Y_0$、$D\le X_0$ 和 $Z'\ge.760384$ 等条件。初始盒可以容许多余点，不能少掉任何可行点。
+
+若 $Y_0\le.990000$，则 $a^6+b^6\le2(.99)^3$，故可取 $\eta=.0028$。若 $Y_0\le1.040000$，同理用 $2(1.04)^3$，可取 $\eta=.0019$。第三棵树使用粗上包。这解释了文件名中 28、19、0 的含义。两侧共享 $Y_0$，在分界处选同一棵树即可。
+
+
+\art{a-template}{这是整数指标图，非物理平面的距离图。左图深色点每个代表一对相反指标，中央叉号不计。右图必须取全部指标。橙色菱形标出单独处理的七个位置。}
+
+\para{第二步，从无穷面格中分出 253 项}
+在 $|i|,|j|\le6$ 内，中央层去掉原点并合并正负项得到 $(13^2-1)/2=84$ 项，相邻层有 $13^2=169$ 项。两者之和为 253。中央层的 $(1,0),(0,1),(1,-1)$ 和相邻层的 $(0,0),(1,0),(0,1),(1,1)$ 恰给出七个候选量，余下 $253-7=246$ 项。
+例如，邻层 $(-6,-6)$ 由式 \eqref{stencil} 得
+\[
+ 42X_0+42Y_0+13J-6M-6N+36D .
+\]
+这就是 \file{Panel.rows} 第一行。负系数在取下界时必须配上端点。
+
+令 $\lambda=X_0-D^2/(4X_0)>0$。任意面内向量 $su+tv$ 的平方范数至少为 $\lambda\max(s^2,t^2)$。事实上，固定 $t$ 对 $s$ 配方得到 $Y_0-D^2/(4X_0)\ge\lambda$，固定 $s$ 则得到 $X_0-D^2/(4Y_0)\ge\lambda$。设外壳 $\max(|i|,|j|)=k\ge7$，共有 $8k$ 项。中央层半行每项损失至多为 $\lambda^{-3}k^{-6}$。对相邻层的相反指标成对计数，选模为 $k$ 的坐标，其投影偏移量为 $u_0\in[0,1]$。由凸性和偶性，
+\[
+ (k-u_0)^{-6}+(k+u_0)^{-6}\le(k-1)^{-6}+(k+1)^{-6}.
+\]
+因 $W(q)\ge-2q^{-3}$，配对后的系数二与一半点数抵消。两层合计至多损失
+\[
+ \lambda^{-3}\sum_{n=6}^\infty 8(n+1)
+    \left[n^{-6}+(n+1)^{-6}+(n+2)^{-6}\right]\le\frac{.00409}{\lambda^3}.
+\]
+\skipcalc{在 $n\ge36$ 时，中括号至多为 $3.5/(n+1)^6$，乘 $8(n+1)$ 后至多为 $7/n^4-7/(n+1)^4$。只需把 $n=6,\ldots,35$ 的 30 个有理数与 $7/36^4$ 相加。见 \file{PlaneTail.price_base}。}
+
+
+\art{a-shell}{左图用 $k=2$ 示意斜面格的方壳计数，实际尾估计从 $k=7$ 开始。右图只取模最大的指标方向，比较同一对相反指标在偏移后的标量距离。}
+
+\para{第三步，在一个盒内合并而非逐项丢失相关性}
+对 246 项采用以下递增凹下界
+\[
+ \underline W(q)=
+ \begin{cases}
+ W(1.21)+1.23(q-1.21),&q\le1.21,\\
+ W(q),&q>1.21 .
+ \end{cases}
+\]
+由 $W''(q)$ 的符号，$W'$ 在 $q^3=7/4$ 处取最大值，小于 $1.23$，故前段是下界。后段凹且递增，接缝处斜率不增加。于是盒内每个仿射距离区间上的端点连线仍是下界。先把这些直线相加再估计最小值，可以利用同一个变量在不同项中的正负抵消。若两端重合，直接用该点下界。
+
+\art{a-chord}{左图的虚线在阈值左侧贴着曲线下方延伸，右侧与原势重合。右图从原势减去二次偏差。在势值很接近的区域，这个小差值会决定能否继续使用局部刚性。}
+
+\skipcalc{程序在 $W$ 上加三以便用非负整数计数。以 $10^{11}$ 为单位向下取整两个端点，对非负斜率再向下取整，从左端向右延伸，因 $q-q_{\min}\ge0$ 仍为下界。最后减去加上的常数。见 \file{Chord}、\file{Secant} 与 \file{PanelProof}。}
+
+对七个候选量单独处理。若要证明第一种界，不扣偏差。若要证明第二种界，则在所选的六条键上各减 $4(q-.943)^2$。两者都归结为
+\[
+ J_\nu(q)=W(q)-\nu(q-.943)^2,\qquad
+ q^8J_\nu''(q)=42-24q^3-2\nu q^8,\quad\nu\in\{0,4\}.
+\]
+右端严格递减，因而曲线至多从凸转凹一次。在凸段取切线，在凹段由两端值控制。若切线要跨过拐点，须在最右端再核对一次，因为函数减去直线在凹段的最小值位于端点。加入任意线性项不改变二阶导数。两个对角量不可当作自由变量，它们满足
+\[
+ Z+Z'=X_0+Y_0+M+N-J .
+\]
+将此恒等式两端乘同一数再相减，可以重新分配线性项而不改变总和。这是 \file{Seven.diagonal_le} 所利用的约束。
+
+
+\subsection{一个叶盒中怎样保存线性关系}
+为避免把有依赖的变量当作独立的最坏情形，先不逐条取最小值。设 $\mathcal X=(X_0,Y_0,J,M,N,D)$，对第 $j$ 条远键有 $q_j=a_j\cdot\mathcal X$，其有效上下端 $l_j,h_j$ 来自盒约束和分离度。设 $\underline W$ 两端连线为 $s_jq+t_j$，则
+\[
+ \sum_j W(q_j)\ge \left(\sum_j s_j a_j\right)\cdot\mathcal X+\sum_jt_j .
+\]
+右端只有一个六维线性项。它同七条候选键和远层表达式产生的其它线性项一起比较。一个简单的例子是 $q_a=x,q_b=2-x$，$x\in[.8,1.2]$。若两者线性下界的斜率相同，合并以后关于 $x$ 的项完全消失。分别取下端则会得到 $1.6$ 而不是固定和 $2$。
+
+\para{一个有拐点的下界怎样合法延伸}
+在 $J_\nu''$ 变号前的某个 $q_*$ 处作切线 $L_*$。在凸区间有 $J_\nu-L_*\ge0$。若盒右端越过拐点，$J_\nu-L_*$ 在剩余部分凹，其下界由两端控制。左端在拐点，已经非负。若右端差为负，把切线整体下移恰好该差的绝对值即可。若整个输入区间落在凹段，直接使用端点连线。整数实现允许再向下取整，检查时要保证每一个舍入都朝向能量的下侧。
+
+\para{一个数值示范}
+例如在 $[1.3,1.5]$ 上 $W''<0$。设 $q=1.4$，则 $W(1.4)$ 不低于 $[W(1.3)+W(1.5)]/2$。把这一点推广到任意 $q$，权重依次是 $(1.5-q)/.2$ 与 $(q-1.3)/.2$。所检验的是一整段上的线性不等式。对 $q$ 为六个变量的线性组合时，仍可把所有权重整理成一次式。
+
+\para{第四步，面积、高度与远层}
+记 $h=\widehat g^2$，$d_0=\det G=\mathcal A^2$。从式 \eqref{side} 扣除的远层量为
+\[
+ B(h,d_0)=\pi d_0^{-1/2}
+ \left[f(2\sqrt h)+.019824c_f h^{-2}\right] .
+\]
+在正区间内它对每个变量分别凸且非增。对 $h$ 的凸性用到了平方根为凹函数而 $f$ 凸且非增。因此沿两个坐标依次取割线，得到由矩形四角值插出的上界。此处要的是上界，因为该量将被扣除。将四角上界转成平面时，还须在四角复验，不能把分别凸误用为联合凸。
+若要约束层高，用任意试探向量 $z$ 和 $w$ 的定义配方，得
+\[
+ h=J-2z^\top w+z^\top Gz-(w-Gz)^\top G^{-1}(w-Gz).
+\]
+前三项关于盒坐标仿射，最后一个二次型非负。用 $\det G$ 的正下界和余子式绝对值上界，得到它的上界，因而给出 $h$ 的仿射下界。若某个粗盒尚无正行列式下界，必须先收紧或分割。
+\cert{略去的是 \file{ZoneProof}、\file{Bill}、\file{Temperature} 中的四角比较、指数向外包围和各个叶子的实际仿射系数。叶子只有在不可能含可行点，或合并下界超过本叶目标时才能通过。对非空叶，\file{ScreenProof.leaf_bound} 的结论正是七项、246 项、面格尾和远层四部分合并后再减去指定偏差的下界。}
+
+
+\art{a-cover}{闭盒覆盖的二维示意。左图分界点可归入任一相邻闭盒。右图圆内没有采样点，说明有限点值不能自动给出整盒结论。实际检验在六个变量上进行。}
+\para{面积的仿射下界}
+例如对 $X_0\in[x_l,x_r]$、$Y_0\in[y_l,y_r]$，由 $(X_0-x_l)(Y_0-y_l)\ge0$ 得
+$X_0Y_0\ge x_lY_0+y_lX_0-x_ly_l$。若 $D\in[d_l,d_r]$，由 $(D-d_l)(D-d_r)\le0$ 得
+$D^2\le(d_l+d_r)D-d_ld_r$。合并便是 $d_0=X_0Y_0-D^2/4$ 的仿射下界。还可从另一组端点构造第二条下界，再挑选能通过本叶比较的一条。
+
+\para{为什么看四个角足以核对候选平面}
+假定 $B(h,d)$ 分别凸，$P$ 是仿射函数，且 $P$ 在矩形四角都不小于 $B$。给定一个内部点，先沿 $h$ 用两个端点插值，再沿 $d$ 对两侧分别作一次插值。得到四个非负权，其和为一，且这四个角的加权质心正好是原点。$B$ 的值至多为角值的加权和，$P$ 的加权和恰好等于原值。由此 $B\le P$。将平面代回 $h,d$ 的估计时还必须核对系数符号，以便选择上包还是下包。
+
+
+\para{第五步，为什么有限个叶子证明了连续命题}
+固定一个任意可行构型。按 $Y_0$ 选择根盒。若节点在某坐标 $x$ 处分割于 $c$，要么 $x\le c$，要么 $x\ge c$，等号时两侧都可选。若节点收紧，则真实点满足所有用来收紧的必要不等式。故逐层总能进入仍包含该点的子盒。树有限，必落入一叶，且这一叶不能被证明为空。于是相应能量下界适用于这个构型。这个推理没有要求构型的坐标本身为有理数。
+
+
+\para{可供复写的树检验步骤}
+每一棵树可按以下递归规则阅读。为防止读者把搜索程序的启发性选择当作逻辑前提，这里把“从哪里分割”和“如何验证分割”分开。
+\begin{enumerate}
+\item 输入节点的父盒、该面格所用的 $f$ 和一个检查方案。对所有保留坐标验证其上下端有效，并验证收紧没有删去满足必要条件的点。
+\item 若本节点声称无解，用一条明列的不等式矛盾证明。例如任意允许层高的下界严格大于本盒给出的上界。只有相等不能判空。
+\item 若节点给出分割方向和位置，验证闭子盒的并盖住剩余父盒。两个子树都通过才返回通过。
+\item 若是非空叶，按其标号选择不扣偏差、扣三角偏差或扣正方偏差。核验每个候选切线的方向、端点和曲率条件，核验面内余项和四角上界。最后用整数比较合并下界与阈值。
+\end{enumerate}
+若某种切线或某个阈值没有通过，只表示检查方案不足。此时须寻找新方案或再分割。对最后交付的树，搜索历史无需保留在逻辑前提中。
+
+\blk{推论 7}
+竞争者的两侧类型相同，截高等于实际高度。两侧对应的十二项总偏差平方和至多为 $0.00897$。
+\proofstart
+每侧至少为 $-8.629$。若一侧满足第一种界，式 \eqref{pair} 给出 $2e(X)\ge-17.222$，与式 \eqref{trial} 矛盾。因此
+\[
+ 4(\delta_A+\delta_B)\le 2e(X)+17.258<0.03588 .
+\]
+每条入选平方距离都在 $[0.848,1.038]$ 内，因为 $0.095^2>0.00897$。若 $\widehat g=1$，则 $J,M\le1.038$ 将迫使 $\|u\|\le2\sqrt{0.038}<0.891$，矛盾。零号类型要求 $D=X_0+Y_0-Z\ge0.658$，一号要求 $D=Z'+J-M-N\le0.380$。同一 $D$ 不能满足两者。见 \file{Regions}。\qedmark
+
+
+\art{a-tight}{左图画出两类平面允许的 $D$ 范围，中间有严格间隔。右图若把高度截为一，投影必须同时落入两只半径 $\sqrt{.038}$ 的圆盘。即使把中心距离降到 $.891$，两盘也不相交。}
+\para{把单侧偏差改解释为十二条真实键}
+三角形情形下，面内三条独立的距离平方是 $X_0,Y_0,Z$，在完整中心行里每一条出现两次。两侧各自的 $J,M,N$ 都出现一次，合计六加三加三。正方形情形下，面内只有 $X_0,Y_0$ 各两次，层间则两侧各有四条 $J,M,N,Z'$。这两种情形的总数都是十二。因此两侧六元组相加的重数正好匹配局部分析所用的近键标号。此时还没有把所有实际距离按大小排列，标号来自参照构型。
+
+\checkthis{上一步可能还留下不同的三角孔取向。单侧检验使用了逐层反射，因而丢失了上下两层孔位的相对正负。下一节必须重新分支处理，不能从两侧都是三角形直接推出 ABA。}
+
+
+\clearpage
+\section{驻定参照与全点集刚性}
+三角面两侧孔位同向时取 ABA，反向时取 ABC。正方形层取方层标号。前者的驻定参照是优化 HCP，后两者在适当正交坐标下都对应于坐标和为偶数的整数格的某个缩放。三个分支的标号双射见 \file{Orient}、\file{ActualBonds}、\file{Coordinates}、\file{EvenLattice}。以下以 $Q_s$ 表示相应参照的平方距离，$q_s$ 表示实际平方距离，$\mathcal B$ 为十二个近邻标号。定义
+\[
+ \mathcal N=\sum_{s\in\mathcal B}(q_s-Q_s)^2 .
+\]
+此处参照已换成驻定值。推论 7 的中心 $0.943$ 只用于进入局部邻域。
+
+
+\subsection{把被单侧反射隐藏的符号找回来}
+\art{a-modes}{投影到中心层。深色圆点是本层，蓝三角为上层，橙色标记为下层。橙圈套住蓝三角表示二者投影重合，实际高度一正一负。三图均以无形变参照作图。}
+可先对整个平面同时取反，使上层的代表取正号。对于三角面，若下层也取正，理想上下孔位的水平投影相同。若下层取负，孔位正好为另外一类，因为 $-p\equiv2p\bmod T$。这分别给 ABA 与 ABC。对于正方形层，理想孔位为 $(u+v)/2$，其相反数只差整数平移 $u+v$。所以用负号代表时要把下层同时加上 $u+v$，以恢复同一种标准标号。此操作还要从相应跨两层平移中减去同一面格向量，保证是对整个无限点集的重标号。
+
+\para{ABC 和正方形层为何都指向 FCC}
+定义 $D_3=\{(i,j,k)\in\mathbb Z^3:i+j+k\text{ 为偶数}\}$，先把它除以 $\sqrt2$，使最近距离为一。以下向量坐标均在除法之前书写。
+\[
+ u=(1,-1,0),\qquad v=(1,0,-1),\qquad w=(0,-1,-1).
+\]
+三向量坐标和为偶数，基矩阵行列式的绝对值为二。因此生成的格在 $\mathbb Z^3$ 中指数为二，恰与 $D_3$ 相同。平面内两向量等长且夹角 $60^\circ$，$w$ 的平面投影为 $(u+v)/3$。法向高度除以 $\sqrt2$ 后为 $\sqrt{2/3}$。连续走三步，水平平移为 $u+v$，这就是 ABC 的复位。
+另取
+\[
+ u'=(1,1,0),\qquad v'=(1,-1,0),\qquad w'=(1,0,1).
+\]
+同样，坐标和为偶数，行列式的绝对值为二。$u',v'$ 正交等长，$w'$ 的投影为 $(u'+v')/2$，归一后高度为 $1/\sqrt2$。两步复位，得到正方形层。这个计算用于识别参照，不要求实际变形后的点集仍有立方对称。
+
+\art{a-fcc}{左图画 FCC 常规立方胞，八个角点和六个面心以不同标记表示，浅蓝三角形标出其中一个斜截面。右图给出三角面换到正交参照坐标时使用的 $u,2v-u$。}
+
+\subsection{形变变量}
+用面内基 $U,V$、平均层步 $T$ 和奇层附加位移 $W_0$ 写出每个标号的坐标
+\[
+ x_s U+y_s V+n_s T+\epsilon_s W_0,\qquad \epsilon_s=n_s\bmod2 .
+\]
+其中三角面使用 $u,2v-u$ 的正交参照标号，正方形层使用 $u,v$。$x_s,y_s$ 已包括参照的孔位移动。若上下两层扣除规定的面内偏移后向量为 $a_+,a_-$，则 $T=(a_+-a_-)/2,\ W_0=(a_++a_-)/2$。两步平移即为 $2T$ 加上标号中的面内部分，故此式同时描述所有远层。
+
+\art{a-split}{先减掉理想孔位的面内偏移，再将上下向量分解为 $a_+=W_0+T$、$a_-=W_0-T$。左图为同一起点，右图为分解后的平行四边形关系。}
+
+
+展开平方得到十个 Gram 系数。把 $\|T\|^2+\|W_0\|^2$ 当作一个系数，另置 $\omega=\|W_0\|^2$，便有精确恒等式
+\begin{equation}\label{linear}
+ q_s-Q_s=D_s+(\epsilon_s-n_s^2)\omega .
+\end{equation}
+这里 $D_s$ 为其余九个系数相对参照增量的一次式。近键的 $n_s=0,\pm1$，故 $\mathcal N=\sum_{\mathcal B}D_s^2$。这解释了为何不能在未控制奇层位移前，把所有远键的平方差都视为同一个近键线性式。
+
+
+为写出这九个系数，记三角面与正方形层的 $(\kappa,c)$ 分别为 $(3,1/3)$ 和 $(1,1/2)$。给定整数 $i,j,n$，置 $\epsilon=n\bmod 2$。ABA、ABC、正方形层依次取 $\xi=\epsilon/3,n/3,\epsilon/2$。令 $I=i+\xi,J'=j+\xi$。三角面取 $(x,y)=(I+J'/2,J'/2)$，正方形层取 $(x,y)=(I,J')$。令 $\rho=x^2+\kappa y^2$，设 $X,L$ 是驻定参照的面内及层间最近键平方，则
+\[
+ R_s=\rho+(1-c)n^2,\qquad Q_s=X\rho+(L-cX)n^2 .
+\]
+这里 $R_s$ 是理想紧密堆积的单位尺度平方长度。在两种立方标号下 $X=L$。取 $t,f$ 使 $\|U\|^2=X+t+f$、$\|V\|^2/\kappa=X+t-f$，令
+$l=\|T\|^2+\omega+c(X+t)-L$。设
+\[
+ (\kappa g,a,\kappa b,p,\kappa q,r)=
+ (U\cdot V,U\cdot T,V\cdot T,U\cdot W_0,V\cdot W_0,T\cdot W_0).
+\]
+直接展开式 \eqref{linear} 的一次部分即得
+\begin{align*}
+ D_s={}&t(\rho-cn^2)+ln^2+f(x^2-\kappa y^2)+2\kappa gxy\\
+ &+2n(ax+\kappa by)+2\epsilon(px+\kappa qy)+2\epsilon nr .
+\end{align*}
+置 $H=f^2+\kappa g^2$、$A=a^2+\kappa b^2$、$P=p^2+\kappa q^2$。在十二个 $R_s=1$ 的标号上求和，正方形层给出
+$\mathcal N=4t^2+8l^2+4f^2+2g^2+8(A+P)+32r^2$。三角面给出
+\[
+ \mathcal N=6t^2+6l^2+\tfrac{10}{3}H+4(A+P)+24r^2+4C,
+\]
+其中 ABA 取 $C=fq+gp$，ABC 取 $C=fb+ga$。由 Cauchy 不等式，$3C^2\le H(A+P)$。两种公式都给出
+\[
+ \mathcal N\ge4t^2+6l^2+2H+3(A+P)+24r^2 .
+\]
+三个参照均满足 $|X-0.943|,|L-0.943|\le0.0013$，见 \file{Rigid} 中的 \file{Range} 及各分支的参数证明。推论 7 与欧氏三角不等式给出
+$\sqrt{\mathcal N}\le\sqrt{0.00897}+\sqrt{12}\cdot0.0013<0.1$。在此范围 \file{Displacement} 的 \file{controlled} 给出 $\omega\le(8/5)P+9r^2\le0.54\mathcal N$。因此九个增量均受近键误差控制，奇层附加位移的平方也有同阶上界。
+
+
+
+\subsection{十二条近键的平方和是怎样算出来的}
+先看面内。对三角层，三条无向键的 $(x,y)$ 分别为 $(1,0),(1/2,1/2),(-1/2,1/2)$，每条的反向也在求和中。它们的 $D$ 依次为 $t+f$、$t-f/2+3g/2$、$t-f/2-3g/2$。所以六项之和为
+\[
+ 2\big[(t+f)^2+(t-f/2+3g/2)^2+(t-f/2-3g/2)^2\big]
+ =6t^2+3H .
+\]
+对正方形层，面内只有两组正负对，和为 $2(t+f)^2+2(t-f)^2=4t^2+4f^2$。
+
+\para{三角层向上、向下的三条键}
+在 $n=1$ 时选择 $(0,0),(-1,0),(0,-1)$ 三组整数标签。加上 $1/3$ 的孔位偏移再换坐标，得到
+\[
+ \mathcal T=\{(1/2,1/6),(-1/2,1/6),(0,-1/3)\}.
+\]
+每个点都有 $x^2+3y^2=1/3$，所以 $t$ 的系数为零。令
+\[
+ B(x,y)=f(x^2-3y^2)+6gxy,\qquad
+ L_{d,e}(x,y)=2(dx+3ey).
+\]
+三点逐个代入，得
+\[
+ \begin{aligned}
+ &\sum x=\sum y=\sum B=\sum xy=0,\qquad
+ \sum x^2=1/2,\quad\sum y^2=1/6,\\
+ &\sum B^2=H/6,\quad \sum L_{d,e}^2=2(d^2+3e^2),
+ \qquad \sum B L_{d,e}=fe+gd .
+ \end{aligned}
+\]
+例如 $B$ 的三个值为 $f/6+g/2,f/6-g/2,-f/3$。最后一式中的 $fe$ 来自竖排的三个 $y$ 分量，$gd$ 来自横向的两个相反 $x$ 分量。
+
+上层的 $D$ 为 $l+2r+B+L_{a+p,b+q}$。ABA 下层的 $D$ 为 $l-2r+B+L_{p-a,q-b}$。分别平方求和，常数部分贡献 $6l^2+24r^2$。两层的 $B^2$ 贡献 $H/3$，两个线性平方和贡献 $4(A+P)$，交叉项为 $4(fq+gp)$。加回面内结果即得上面的 ABA 式。
+在 ABC 中，下层三个投影同时取反，$B$ 不变而 $L$ 反号。故交叉项换成 $4(fb+ga)$，其它项全不变。
+
+\para{正方形层}
+上下两层投影集合都可取 $(x,y)=(\pm1/2,\pm1/2)$，两符号独立。这时 $x^2-y^2=0$，$2gxy$ 在每层的四个值各为 $\pm g/2$。把依赖单个符号的线性项和依赖两个符号乘积的项相乘再求和，因至少有一个符号只出现一次而相消。每层常数部分是 $4(l\pm2r)^2$，合起来为 $8l^2+32r^2$。另有 $2g^2$ 与 $8(A+P)$，加上面内的 $4t^2+4f^2$ 得正方形层结果。
+
+\para{从精确二次型读出统一下界}
+在三角层中，由 $3C^2\le H(A+P)$，得
+\[
+ 4|C|\le\frac43H+(A+P).
+\]
+这是把 $\big(2\sqrt{H/3}-\sqrt{A+P}\big)^2\ge0$ 展开。故三角层可保留 $6t^2+6l^2+2H+3(A+P)+24r^2$。正方形层可保留 $4t^2+8l^2+2H+8(A+P)+32r^2$。后文控制远键时用各自的界，粗略估计位移时用二者共同的下界。
+
+\para{为何能控制奇层位移}
+令 $\Pi$ 表示正交投影到面格平面。面内二次型相对于 $x^2+\kappa y^2$ 的最小特征值为 $X+t-\sqrt H$。由 $\mathcal N\le.01$，有 $|t|\le.05$、$H\le.005$，故该特征值至少为 $.8$。对任意 $z$ 写 $\Pi z=xU+yV$，则
+\[
+ \|\Pi z\|^2=x(U\cdot z)+y(V\cdot z)
+ \le \sqrt{x^2+\kappa y^2}\sqrt{(U\cdot z)^2+(V\cdot z)^2/\kappa}.
+\]
+平方后用面内下界约去 $\|\Pi z\|^2$，零向量情形直接成立。依次取 $z=T,W_0$，得到 $\|\Pi T\|^2\le5A/4\le1/240$、$\|\Pi W_0\|^2\le5P/4$。设法向分量为 $T_z,W_z$，有 $T_z=(g_A+g_B)/2>.382$。于是
+\[
+ (T_zW_z)^2=(r-\Pi T\cdot\Pi W_0)^2
+ \le\tfrac54 r^2+5\|\Pi T\|^2\|\Pi W_0\|^2 .
+\]
+除以 $T_z^2$ 并加上面内分量，得到
+$\omega\le (32/25)\|\Pi W_0\|^2+9r^2\le(8/5)P+9r^2$。这说明即使近键式中看不见单独的 $\omega$，它也不能自由变化。
+
+
+\subsection{从近键推出每一条远键的安全范围}
+下面说明前述位置控制如何进入无穷求和。对非近邻标号，$R=R_s\ge2$。为检查这一分界，三角面内 $n=0$ 时 $i^2+ij+j^2$ 是整数，六个单位解之外至少为二。若 $|n|=1$，水平部分为一个整数加 $1/3$，加上 $2/3$ 后又是整数。$|n|\ge2$ 时仅高度部分就至少为 $8/3$。正方形层中奇层的两个半整数平方和是一个整数加 $1/2$，加上高度平方后为整数。偶层显然也给整数。由逐层枚举可见 $R=1$ 的恰为刚才的十二个标签。
+
+在两类标号下，记上一段的对角二次型系数为 $(d_t,d_l,2,d_o,d_r)$，其中 $d_o$ 同时乘 $A$ 和 $P$。三角层取 $(6,6,2,3,24)$，正方形层取 $(4,8,2,8,32)$。把 $D_s$ 的每个线性系数除以相应权的平方根，用 Cauchy 不等式得
+\[
+ D_s^2\le\mathcal N\left[
+ \frac{(\rho-cn^2)^2}{d_t}+\frac{n^4}{d_l}+\frac{\rho^2}{2}
+ +\frac{4(n^2+\epsilon^2)\rho}{d_o}+
+ \frac{4\epsilon^2n^2}{d_r}\right].
+\]
+这里用到了 $(x^2-\kappa y^2)^2+4\kappa x^2y^2=\rho^2$。令 $z=n^2$。由 $\epsilon^2\le1\le R/2$，将上式中两处 $\epsilon^2$ 都替为 $R/2$。再用 $R=\rho+(1-c)z$，逐项与 $4R^2/3$ 比较。
+
+\skipcalc{三角层中，放大后的括号按 $\rho^2,\rho z,z^2$ 排列，系数是 $4/3,7/4,13/54$，右边的系数为 $4/3,16/9,16/27$。正方形层的对应系数是 $1,7/16,7/32$，右边为 $4/3,4/3,1/3$。各项非负，故 $D_s^2\le4\mathcal N R^2/3$。}
+
+记 $b_s^\circ=(n^2-\epsilon)\omega$。因 $0\le n^2-\epsilon\le2R$ 且 $\omega^2\le.0054\cdot.54\mathcal N$，有
+\[
+ \begin{aligned}
+ (q_s-Q_s)^2&=(D_s-b_s^\circ)^2\le1.1D_s^2+11(b_s^\circ)^2\\
+ &\le(1.1\cdot4/3+44\cdot.0054\cdot.54)\mathcal N R^2
+ \le1.7\mathcal N R^2 .
+ \end{aligned}
+\]
+由 $\mathcal N\le.01$，距离平方的变化量小于 $.14R$。又由 $X\ge.941$、$L-cX\ge.94(1-c)$，得 $Q_s\ge.94R$，进而 $q_s\ge.8R$。下文在远键上使用二阶余项时，每条线段都留在这个正区间中。由此也可见，控制的对象包括所有远层。
+
+\blk{引理 8（局部证书）}
+对推论 7 的每种标号，均有
+\[
+ \sum_{s\ne0}W(q_s)\ge \sum_{s\ne0}W(Q_s)+\mathcal N/20.
+\]
+\proofstart
+首先，平面内旋转和反射使切向无迹项、横向混合项及奇层水平项的加权和消失。HCP 的轴向与水平标量项由 $\partial_b A=0$ 和式 \eqref{scale} 的驻定方程消去。立方参照利用坐标置换把二阶矩化为标量矩阵，再由尺度方程消去。对奇层的剩余项使用上下标号对称。由此
+$\sum_{s\ne0}W'(Q_s)D_s=0$。各系数的可和性与消去分别见 \file{Variation}、\file{HexBalance}、\file{CubicBalance}。
+
+其次，$W'(q)=6(q^3-1)/q^7$，$W''(q)=6(7-4q^3)/q^8$。写 $J(x,y)=\int_0^1(1-t)W''((1-t)x+ty)\dd t$。Taylor 余项为 $J(x,y)(y-x)^2$。近键满足 $0<Q_s\le0.945$、$0<q_s\le1.038$。由于 $W''$ 在 $(0,1.1]$ 递减，
+
+
+\[
+ J(Q_s,q_s)\ge J(0.945,1.038)
+ =\frac{W(1.038)-W(0.945)-0.093W'(0.945)}{0.093^2}>12 .
+\]
+故近键的积分余项至少为 $12D_s^2$。对远键必须同时处理 \eqref{linear} 的最后一项。具体的逐项不等式为
+\[
+ W(Q_s)+W'(Q_s)D_s+12{\bf1}_{s\in\mathcal B}D_s^2
+ \le W(q_s)+\ell_s .
+\]
+近键置 $\ell_s=0$。其余非零标号满足 $R_s\ge2$、$Q_s\ge0.94R_s$、$q_s\ge0.8R_s$。此时 $W''$ 在 $[1.6,\infty)$ 递增，所以
+\[
+ J(Q_s,q_s)\ge J(0.94R_s,0.8R_s)\ge-(22R_s^3-50)/R_s^8 .
+\]
+后一式可用上面的差商等式通分，在 $R_s^3\ge8$ 上比较一次式。又有 $0\le W'(Q_s)\le8/R_s^4$，故可取
+\[
+ \ell_s=\frac{22R_s^3-50}{R_s^8}(q_s-Q_s)^2+
+       \frac{8(n_s^2-\epsilon_s)}{R_s^4}\omega .
+\]
+取 $w_s=R_s^{-3}$，中心项另置为零。用于求和的三个界是
+\begin{align}
+ 0\le\ell_s&\le 48\mathcal N w_s,\qquad \sum_s w_s\le14.46,\label{loss}\\
+ \sum_{s\in I_7}(\ell_s-48\mathcal N w_s)&\le (11.95-48\cdot14.46)\mathcal N,\label{cube}
+\end{align}
+其中 $I_7$ 是 \file{LossSum} 所用的有限标号盒 \file{cube 7}。
+
+为说明这些有限界的复核方式，先将 $\mathcal N$ 展开为九变量二次型，逐坐标降界，见 \file{Strain}。由 $U,V,T$ 的 Gram 矩阵下界，将 $W_0$ 对这三个向量的内积平方和反控 $\omega$，见 \file{Gram}、\file{Displacement}。再用 $W''$ 及 \eqref{linear} 对每个标号估计余项，见 \file{Bend} 与 \file{Variation} 的 \file{variation_point}。式 \eqref{cube} 是有限二次型比较，三个标号的整数矩阵分别在 \file{MatAB}、\file{MatABC}、\file{MatSquare} 中求和，由 \file{Positivity} 的 \file{score_bound} 给出。式 \eqref{loss} 的无限矩界在对应参照的预算证明中给出。因盒外每个 $\ell_s-48\mathcal Nw_s$ 都非正，扩大至全体标号不会增加左侧。故
+\[
+ \sum_s\ell_s\le(11.95-48\cdot14.46)\mathcal N
+                    +48\mathcal N\sum_s w_s\le11.95\mathcal N.
+\]
+代回逐项不等式，净增量为 $(12-11.95)\mathcal N$。这正是 \file{LJ.Rigid.stability}。\qedmark
+
+
+
+\art{a-gain}{左图取最不利端点 $Q=.945$ 画出原势、切线和二次下界。右图的两条线性估计只相差 $.05\mathcal N$，因此单独检查每个远键的粗估计不够。}
+\para{如何得到不依赖方向的 48}
+在 $R\ge2$ 的范围，用 $(22R^3-50)/R^8\le22/R^5$，并取 $n^2-\epsilon\le2R$，得
+\[
+ \ell_s\le\frac{22}{R^5}\cdot1.7\mathcal N R^2
+       +\frac{16}{R^3}\cdot.54\mathcal N
+ \le\frac{48\mathcal N}{R^3}.
+\]
+近键的损失为零，此界仍成立。若直接相加，总损失上界会达到 $48\cdot14.46\mathcal N$，远大于 $12\mathcal N$。实际做法是将此粗界只留给尾部，再用带方向的矩阵替换近处的过量估计。
+
+\subsection{局部证书中两处较长的求和}
+
+\art{a-cancel}{左图中三支矢量相差 $120^\circ$，相加为零。右图展示对角反射如何消去 $xy$ 项。实际求和先按保持相同 $Q_s$ 的对称轨道分组。}
+
+\para{一次项的消失}
+对参照的每个标号按 $W'(Q_s)$ 加权。固定层中，绕层轴的三重或四重旋转保持该层的孔位陪集。因此平面一次矩为零，平面二阶矩是单位矩阵的倍数。具体地说，固定于非平凡旋转的一阶向量必为零，与角度非零且非 $\pi$ 的旋转交换的实对称二阶矩阵只有标量矩阵。这分别消去 $a,b,p,q$ 项及 $f,g$ 项。奇层中 $n$ 与 $-n$ 的层总权相同，消去 $r$ 项。
+
+剩余两项为 $t(\rho-cn^2)$ 与 $ln^2$。HCP 参照中，$X=a_*^2$，$L=X(c+h_*^2)$。从 $(X,b)$ 到 $(X,L)$ 的雅可比行列式为 $X>0$。因此同时对尺度和 $b$ 驻定就等价于对 $X,L$ 驻定，而这两个偏导正是上述两个权和。立方参照中把所有标号写到立方坐标后，坐标变号使混合矩为零，坐标置换使三个对角矩相同，尺度驻定使它们之和为零。此时任一二次型的加权和均为零。所有换序可由 $W'(Q_s)=O(R_s^{-4})$ 及 $D_s=O(R_s)$ 得到绝对可和性。
+
+\para{二次项的有限比较}
+设 $v=(t,l,f,g,a,b,p,q,r,\omega)^\top$。由式 \eqref{linear}，每个平方差都可写为 $d_s^\top v$，其中 $d_s$ 的十个系数是有理数。记 $\mathcal N=v^\top Mv$。对远键 $R_s\ge2$，式 \eqref{cube} 左边的单项为
+\[
+ v^\top\left(\frac{22R_s^3-50}{R_s^8}d_sd_s^\top
+                 -48R_s^{-3} M\right)v+
+ \frac{8(n_s^2-\epsilon_s)}{R_s^4}\omega .
+\]
+近键只有 $-48R_s^{-3}\mathcal N$。原点为零。先按标号累加矩阵和线性项，最后才代入形变。正系数向上取整，减去的逆三次矩向下取整，所以所得总和仍为上界。另有 $0\le\omega\le.54\mathcal N\le.0054$，故 $\omega^2\le.0054\omega$。
+\cert{逐元素累加见 \file{Round}、\file{MatAB}、\file{MatABC} 和 \file{MatSquare}。在 \file{Positivity.score_bound} 中，ABA 使用 $(t-l)^2,(t-\omega)^2,(l+\omega)^2,(2f+3q)^2,(2g+p)^2$ 及各坐标平方非负。ABC 将最后两项中 $q,p$ 换为 $b,a$。正方分支用 $(2t+3l)^2,(t-3\omega)^2,(l+2\omega)^2$。与上面的位移不等式一同作有理线性组合，得式 \eqref{cube}。这里省略整数矩阵的逐行打印和线性组合系数，实际比较由附包给出。}
+\why{近键带来的保证是 $12\mathcal N$，全部损失至多 $11.95\mathcal N$。两者之差恰是 $\mathcal N/20$。这个严格正差既阻止能量继续下降，也迫使等号时每一条近键都保持原长。}
+
+
+\subsection{用有理消元复核有限矩阵}
+这里给出一种与源码中配方不同的复算方法，便于熟悉线性代数的读者检查式 \eqref{cube}。两个方法使用相同的有限整数矩阵，检查正性的最后一步不同。参数向量仍按 $(t,l,f,g,a,b,p,q,r,\omega)$ 排列。
+
+\para{截断的确切含义}
+在 $i,j,k$ 各从 $-7$ 到 $7$、$\epsilon=0,1$ 的 6750 个标号中，实际精算的集合是
+\[
+ \mathcal I=\{s\in I_7:0<R_s\le36\}.
+\]
+$R_s$ 是距离平方，故半径是六。余下项不论是否落在整数盒中都满足 $\ell_s-48R_s^{-3}\mathcal N\le0$，可以在求上界时舍去。没有把这些项的实际相互作用直接设为零。原点另按零项计。
+
+\para{整数如何复现矩阵}
+令 $G_0=10^{14}$、$z_s=36R_s$。因 $x,y$ 的分母至多为六的因数且 $c\in\{1/3,1/2\}$，$z_s$ 与 $w_s'=36d_s$ 都是整数或整数向量，这里的 $d_s$ 表示上一小节中平方差的十维系数列。对所有 $s\in\mathcal I$ 取
+\[
+ D_\Sigma=\sum_{s\in\mathcal I}\left\lfloor\frac{G_0}{R_s^3}\right\rfloor .
+\]
+对 $R_s\ge2$ 的项另取
+\[
+ b_s=1+\left\lfloor\frac{8G_0(n_s^2-\epsilon_s)}{R_s^4}\right\rfloor,\qquad
+ a_s=1+\left\lfloor\frac{G_0(22R_s^3-50)}{R_s^8}\right\rfloor.
+\]
+设 $B_\Sigma=\sum b_s$、$U_\Sigma=\sum a_s w'_s(w'_s)^\top$，两和只取上述远键。加一保证上取整，即使碰巧整除也允许多估一个单位。把 $D_\Sigma$ 作下界使用，把其它两项作上界使用，即得有限修正项的上界
+\[
+ v^\top A_0 v+\beta_0\omega-48\frac{D_\Sigma}{G_0}\mathcal N,
+ \qquad A_0=\frac{U_\Sigma}{1296G_0},\quad\beta_0=\frac{B_\Sigma}{G_0}.
+\]
+\longtab{\begin{tabular}{@{}lrrr@{}}\toprule
+标号 & $|\mathcal I|$ & $D_\Sigma$ & $B_\Sigma$\\\midrule
+ABA &1260&1442709811416380&519142367893488\\
+ABC &1288&1442666408526108&516435922580292\\
+正方形 &1288&1442666408526108&1098234040145052\\\bottomrule
+\end{tabular}}
+
+\para{把线性项吸收到二次型中}
+记 $\mathcal N=v^\top Mv$，$\tfrac85P+9r^2=v^\top J_0v$，$E_{10}$ 为只有第十个对角元为一的矩阵。取任意 $k_0\ge0$，由 $\omega^2\le.0054\omega$ 及 $\omega\le v^\top J_0v$ 得
+\[
+ \beta_0\omega\le -k_0\omega^2+(\beta_0+.0054k_0)v^\top J_0v.
+\]
+所需验证因此可加强为矩阵
+\[
+ S=\big[11.95-48(14.46-D_\Sigma/G_0)\big]M
+     -A_0+k_0 E_{10}-(\beta_0+.0054k_0)J_0
+\]
+正定。该加强条件只是证明的工具，式 \eqref{cube} 只要求在真实形变上非负。对三个分支分别取 $k_0=30,31,123$。
+
+\para{十步配方}
+设当前矩阵首元为 $d>0$，其余首列为 $b$，余块为 $C$。则
+\[
+ d x^2+2x b^\top y+y^\top C y
+ =d(x+b^\top y/d)^2+y^\top(C-bb^\top/d)y .
+\]
+从 $S$ 开始重复这个操作十次。下表给出每次主元乘以 100 后向下取整的整数。计算下一步时始终使用原分数，表中的值不能回填。
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+ &1&2&3&4&5&6&7&8&9&10\\\midrule
+ABA&4265&4225&2243&6729&2081&6245&907&2723&18327&949\\
+ABC&4259&4223&2236&6709&1065&3195&1895&5687&18297&1071\\
+正方形&1543&3427&3098&512&6197&6197&5633&5633&21759&522\\\bottomrule
+\end{tabular}\end{center}
+每个整数均为正，所以所有主元为正，配方给出 $S$ 正定。把上式按定义展开，得到有限修正不等式，再把没有精算的非正项加回，即为式 \eqref{cube}。
+
+\art{a-pivots}{每根柱的高度按对数显示表中的主元下界，红柱标出各分支的最小者。纵轴起点为一。正性由整数表决定，图只用于辨认在哪一步余量较小。}
+\reader{用 \file{hcp_check.py} 可直接复算。程序先生成半径平方和十个整数系数，计算三份 $10\times10$ 矩阵，然后用分数消元。可选的源码比对另核对每个矩阵的 100 个整数与两个标量。这个脚本不要求数学证明软件。}
+
+\subsection{两种立方参照的统一排除}
+设立方参照的单位距离平方为
+\[
+ R=(i+\epsilon/2)^2+(j+\epsilon/2)^2+(2k+\epsilon)^2/2 .
+\]
+这是前面正方形层标号下的 $D_3/\sqrt2$。令 $A_j=\sum_{s\ne0}R^{-j}$。把所有距离平方乘 $X$ 后，中心有向势和为 $A_6X^{-6}-2A_3X^{-3}$。最优 $X$ 满足 $X^3=A_6/A_3$。相同的立方格换成 ABC 标号，绝对收敛保证求和不变。
+
+对于外壳 $m=\max(|i|,|j|,|k|)\ge5$，某一水平指标若取到最大模，则相应平方至少为 $(m-1/2)^2\ge.81m^2$。若竖向指标取到最大模，则有 $(2m-1)^2/2\ge1.62m^2$。因此第三节的尾估计可统一取 $c=.6$，去掉额外矩因子。按 $G_0=10^{14}$ 逐项下取整的结果为
+\[
+ \begin{array}{c|rr}
+ &N& I\\\hline
+ A_3&52&1445390132428918\\
+ A_6&10&1213188019619644
+ \end{array}
+\]
+补入每项的取整误差和尾项后，可向外放宽至
+\[
+ 14.4539\le A_3\le14.4545,\qquad
+ 12.13188\le A_6\le12.1319.
+\]
+由正分母比较得 $.943\le X\le.944$，且 $14.4545^2<17.222\cdot12.13188$，故任意尺度下的立方参照有向势和都严格大于 $-17.222$。这个比较与将几位小数的晶格能量直接相减不同，每个舍入都有确定的方向。
+
+
+\subsection{等号与唯一性}
+\proofstart
+现在完成定理 1。立方参照在最优尺度的有向势和严格大于 $-17.222$，见 \file{FCCBest}、\file{CubicBalance}。引理 8 与式 \eqref{trial} 排除 ABC 与正方层。ABA 的参照有向和恰为 $2e_*$，故竞争者必须有 $\mathcal N=0$。上述二次型下界于是给出九个增量全为零，又由位移控制得 $\omega=0$。因此三个基方向的 Gram 数据与参照相同，且不存在额外基元位移。等 Gram 的两组基由正交变换联系，结合标号双射及初始平移，可将整个点集送至 $H(a_*,h_*)$。反向由等距不变性立即成立。参数唯一性由第三节得到。
+
+
+\para{从等号回到无限点集}
+若 $\mathcal N=0$，则 $t,l,f,g,a,b,p,q,r$ 全部为零。由位移估计 $W_0=0$。实际三基向量与参照三基向量的所有内积相同。若两基矩阵记为 $B_1,B_2$，则
+\[
+ (B_2B_1^{-1})^\top(B_2B_1^{-1})
+ = B_1^{-\top}B_2^\top B_2 B_1^{-1}=I .
+\]
+这个正交矩阵在全空间有定义。因为每个整数标号都用同一组三向量作线性组合，且不存在剩余的奇层位移，该矩阵同时送对所有层上的每一点。最后恢复起点的平移，得到定理所述全等。这个论证不需要先证明近邻的抽象图在全空间只有一种嵌入。
+
+
+若此 HCP 为布拉维格，由于含原点，它对加法封闭。但两倍异层位移的水平分量为 $2p\notin T$，不属于偶层。矛盾。布拉维格情形因而严格。用到的全局双向证明在 \file{Pure}、\file{Equality}、\file{Global} 与 \file{Crystal} 中。\qedmark
+
+\clearpage
+\appendix
+\section{数值包围与正式入口}
+为得到式 \eqref{box}，在 $b_0=0.666479002488$ 计算格点矩。用
+$q^{-j}=\int_0^\infty t^{j-1}e^{-qt}\dd t/(j-1)!$
+在 $1/16$ 处分割。短时段取高斯变换和竖直矩界，长时段对指数尾及定点舍入逐层包围。对应 \file{HeatSplit}、\file{ShortBounds}、\file{ShortNumbers}、\file{FineRound}、\file{ExponentialTail} 和 \file{FineValues}。十二份整数和证书代入 \file{FineSlope}、\file{FineLocation} 得
+$|b_*-b_0|\le1/(8\cdot10^{10})$。由驻定性控制最优值相对中心值的变化至 $10^{-19}$ 内，再取平方根和式 \eqref{scale} 的正六次根得式 \eqref{box}，见 \file{FineEnergy}、\file{Quantitative}。
+
+
+
+\subsection{从四个矩的包围到参数区间}
+为说明附录的计算为何比主证明多用一种求和方式，考虑 $M_{30}$ 的外壳项。直接按第三节截断，尾部约按 $N^{-3}$ 衰减。若每个参数都要求十位以上精度，扩大整数盒会迅速增加工作量。高斯变换允许先处理长波成分，使剩下的实空间求和具有指数衰减。
+
+对 $k=0,1$ 和 $q>0$，用
+\[
+ \frac{n^{2k}}{q^{3+k}}=\frac{n^{2k}}{(2+k)!}
+ \int_0^\infty t^{2+k}e^{-tq}\,\dd t .
+\]
+令 $T=1/16$，记 $S_k$ 为从零到 $T$ 的积分对全部标号之和，暂时包括原点。对后半段逐次分部积分。置 $z=Tq$，则
+\[
+ M_{3k}=S_k-\delta_{k0}T^3/6+
+ \sum_{s\ne0}\frac{n^{2k}}{q^{3+k}}e^{-z}
+        \left(1+z+z^2/2+kz^3/6\right).
+\]
+自项校正来自当 $k=0$ 时原点在前半段恰有 $\int_0^T t^2/2\,\dd t=T^3/6$。若漏掉它，这个固定误差远大于目标区间宽度。$k=1$ 时原点的竖直矩为零。
+
+\para{短时积分}
+对零阶短时项，记 $C(b)=2\sqrt{\pi^3/(3b)}$。面格的高斯行和与按奇偶分开的竖直高斯和，在短时区间以零频项为主。归一化后的三个因子都可以夹在 $1\pm10^{-20}$ 内。主项乘上 $t^2/2$ 再积分，得到
+\[
+ (1-10^{-20})^3\frac{C(b)}{192}
+ \le S_0(b)\le
+ (1+10^{-20})^3\frac{C(b)}{192}.
+\]
+这里 $192$ 来自 $\int_0^{1/16}t^{1/2}/2\,\dd t=1/192$。对第一竖直矩不需要直接求导一条含误差的包围式。用指数函数的切线不等式得到
+\[
+ S_0(b)-3(d-b)S_1(b)\le S_0(d).
+\]
+将 $d$ 分别取为 $b\pm10^{-9}$，注意除以 $d-b$ 时的符号，即可从两方向定位 $S_1(b)$。这一做法保留了误差方向。
+
+\cert{在 $b_0$ 处，$10^{20}S_0$ 位于整数 $4102038318240587936$ 与 $4102038318240587939$ 之间，$10^{11}S_1$ 位于 $1025798335$ 与 $1025798341$ 之间。高斯非零模、$\pi$ 的有理包围、邻近两点的代入见 \file{ThetaFine}、\file{Trace}、\file{ShortBounds} 与 \file{ShortNumbers}。}
+
+\para{后半段及较高阶矩}
+后半段在 $N=34$ 的双轨道盒中包围。盒外有 $q\ge.6\cdot35^2$，所以 $Tq>45$。对 $z\ge45$，$e^{-z}(1+z+z^2/2+z^3/6)$ 单调下降且小于 $10^{-13}$，故尾项不超过 $10^{-13}M_{3k}$。把这一项移到左边，只须除以正数 $1-10^{-13}$。对 $M_{60},M_{61}$ 直接用第三节的代数尾已足够。
+
+下表中 $I$ 是按 $10^{21}$ 单位记录的有限和，低阶两行只含后半段。盒中一共 $2\cdot69^3=657018$ 个标号。每行左、右整数近似的取整结果相同，故有限和夹在 $I/10^{21}$ 与 $(I+657018)/10^{21}$ 之间。
+\longtab{\begin{tabular}{@{}lrl@{}}\toprule
+目标&$I$&还需补充\\\midrule
+$M_{30}$&14417989781066613198320&短时、自项及尾项\\
+$M_{31}$&7225499639583784362522&短时及尾项\\
+$M_{60}$&12139129463673787406286&逆幂尾项\\
+$M_{61}$&6074831177280788568028&逆幂尾项\\\bottomrule
+\end{tabular}}
+\sourcecheck{定点指数取整见 \file{FineRound}，和表的两端一致性及尾的合并见 \file{FineBounds.values_of_checks}。上表用于复核方法，长和的逐项结果在电子附录。}
+
+\subsection{驻定点的定位和数值稳定性}
+最终得到下表。左右两列都已乘 $10^{11}$，可不经任何浮点步骤直接代入 $F$。
+\longtab{\begin{tabular}{@{}lrr@{}}\toprule
+矩&下端&上端\\\midrule
+$M_{30}$&1445896947414&1445896947415\\
+$M_{31}$&723575762293&723575762300\\
+$M_{60}$&1213912946367&1213912946369\\
+$M_{61}$&607483117728&607483117730\\\bottomrule
+\end{tabular}}
+用 $M_{61}M_{30}$ 的上端减去 $M_{31}M_{60}$ 的下端，再反向作一次，得到 $|F(b_0)|\le10^{-9}$。在 $[.665,.667]$ 上，较粗的端点和给出
+\[
+ \begin{gathered}
+ M_{30}\ge14.4,\quad M_{60}\le12.2,\quad M_{31}\le7.7,\\
+ M_{61}\le6.2,\qquad M_{32}\le7.7,\qquad M_{62}\ge6.
+ \end{gathered}
+\]
+因此 $F'\le-7\cdot6\cdot14.4+3\cdot6.2\cdot7.7+4\cdot7.7\cdot12.2<-80$。两端到 $b_0$ 的距离均大于 $10^{-9}/80$，故 $F$ 从正变负，第三节的唯一零点就在这一段。由中值定理，
+\[
+ |b_*-b_0|\le10^{-9}/80 .
+\]
+两参数之间 $M_{30}\le15,M_{60}\ge10$，且 $F$ 单调，故 $|A'|\le10^{-9}$。再次用中值定理，$|A(b_*)-A(b_0)|<10^{-19}$。这一步避免直接比较两份几乎相等的高精度能量。对 $h_*=\sqrt{b_*}$，只需比较正端点的平方。对 $a_*$，先以 $M_{30}'=-3M_{31}$、$M_{60}'=-6M_{61}$ 传递到 $b_*$，再把第 1 节的正尺度端点取六次幂与 $M_{60}/M_{30}$ 交叉相乘。
+
+\art{a-tail}{左图显示通用远键上界中的因子 $48/R^3$，横轴为平方长度。右图把极短的轴比区间放大。最优值与理想几何比非常接近，用图形重合来判断取等并不可靠。}
+
+\subsection{哪些结论可以分开核查}
+\longtab{\begin{tabular}{@{}lp{9.2cm}@{}}\toprule
+要核查的问题&所需数据与复核方式\\\midrule
+轴向最小值&第三节的三组闭区间与四个端点比较。使用 \file{hcp_check.py}。\\
+配位数限制&第四节的七组多项式和闭球半径。使用 \file{balls.py} 读入原始整数。\\
+六变量覆盖&第六节的 329 个分块及三棵树。对完整覆盖的核查需使用电子证明。\\
+局部等号&第七节的三组矩阵、正主元和立方参照排除。独立脚本复算有限矩阵，连续估计的前提见正文。\\
+精细参数&本附录的短时与长时包围及斜率。可与主定理的几何分类分开查看。\\\bottomrule
+\end{tabular}}
+本文把可逐项检查的计算和实变量的推导分开呈现，读者可以按上表选择入口。形式化方法的意义之一是连同“表中每个合格叶确实推出所需的实数不等式”一起核对。关于人类可读证明与机器复核的不同分工，可比较文献 \cite{fly} 的说明。
+
+
+\cert{精细区间只负责报告数值。主证明所需的粗区间、试探点和立方参照比较各有独立入口。特别是，不能把附录中的十进制近似直接当成精确的驻定点代入一次变分。此处省略了十二份定点和表的全部整数以及指数余项的逐行换算，复核顺序为 \file{FineValues}、\file{FineSlope}、\file{FineLocation}、\file{FineEnergy}、\file{Quantitative}。}
+
+本稿与所附 \file{HCP-Lean-Source.zip} 构成一套证明。解压后可从 \file{CheckFull.lean} 查询。点集量词及可和性见 \file{LJ.arbitrary_periodic}，等号分类见 \file{LJ.classify_minimizers}，精细区间见 \file{LJ.hcp_enclosure}。源代码从头编译与额外内核重放的操作见 \file{VERIFY.md}。本结论不排除最小原胞有三颗以上粒子的低能构型，也不对非周期点集作能量判定。
+
+\subsection{用四个区间独立复算最后一步}
+将表中整数除以 $10^{11}$。所得 $M_{30}$、$M_{31}$、$M_{60}$、$M_{61}$ 的区间依次记作 $[s,t]$、$[u,v]$、$[m,n]$ 和 $[w,y]$。因所有因子都是正数，计算 $F(b_0)$ 时最小的乘积减去最大的乘积给出下端。具体有
+\[
+\begin{aligned}
+ ws-vn&=-0.0000000006333404933308,\\
+ yt-um&=\phantom{-}0.0000000007110414228419 .
+\end{aligned}
+\]
+这两行是有理数的精确十进制展开。读者先重算它们，就能将四个矩表的核查与最后的误差传播分开。设 $\varepsilon=1/(8\cdot10^{10})$ 为前面得到的参数偏差上界。由 $M_{30}'=-3M_{31}$ 和 $M_{60}'=-6M_{61}$，可分别取
+\[
+ D_3=3\cdot7.7\varepsilon,\qquad D_6=6\cdot6.2\varepsilon .
+\]
+$M_{30}(b_*)$ 落在 $[s-D_3,t+D_3]$ 内，$M_{60}(b_*)$ 落在 $[m-D_6,n+D_6]$ 内。由于 $s-D_3>0$，最佳尺度满足
+\[
+ \frac{m-D_6}{t+D_3}\le a_*^6\le \frac{n+D_6}{s-D_3}.
+\]
+将式 \eqref{box} 的两个正端点分别取六次幂，交叉相乘即可。$h_*$ 的核查则将两个端点取平方，与 $b_0\pm\varepsilon$ 比较。
+
+\para{能量包围的方向}
+用能量对 $b$ 的平缓性比直接放大四个矩更精确。因为能量前面有负号，得到
+\[
+ -\frac{t^2}{2m}-10^{-19}\le e_*\le
+ -\frac{s^2}{2n}+10^{-19}.
+\]
+左右约为 $-8.611070459380217$ 和 $-8.611070459354119$。向外取整后得到第一节的能量区间。附带的 \file{enclosure.py} 逐项执行上述有理比较，输入是表中四个区间以及已证斜率界。它不重新计算高斯求和的每一项。
+
+\clearpage
+\section{周期晶体与自由体能的关系}
+\para{为什么还需要一条极限论证}
+无限晶体的每粒子能量是固定一点的无穷和。有限样品的每粒子能量是所有点的平均，且边界上的点缺少许多邻居。二者采用同一个势函数，定义却不同。下面给出将周期构型用作自由体能试探样品的纸面推论，便于和第二篇的结论一起阅读。这一推论不作为本文定理 1 的前提。
+
+\blk{补充命题}
+令 $\mu$ 为所有非空有限样品的每粒子总能量下确界。对 $\mathcal C_2$ 中任意 $X$，存在一列有限子集 $X_m\subset X$，使
+\[
+ |X_m|\to\infty,\qquad
+ \frac{E(X_m)}{|X_m|}\longrightarrow e(X).
+\]
+特别地，$\mu\le e_*$。
+
+\proofstart
+沿第 2 节的标号令 $d_0=0,d_1=d$。取 $I_m=\{-m,\ldots,m\}^3$，把两陪集各自截到同一指标盒，
+\[
+ X_m=\{Bj+d_\alpha:\ j\in I_m,\ \alpha=0,1\}.
+\]
+两种标号互异，故 $|X_m|=2(2m+1)^3$。对固定标号差 $k$ 和有序的陪集对 $\alpha,\beta$，能同时保留 $j$ 与 $j+k$ 的起点数是
+\[
+ \#(I_m\cap(I_m-k))=\prod_{\nu=1}^3(2m+1-|k_\nu|)_+.
+\]
+把它除以 $(2m+1)^3$ 得 $P_m(k)$。它落在 $[0,1]$，对每个固定 $k$ 趋于 1。使用有向计数并除以二，得到
+\[
+ \frac{E(X_m)}{|X_m|}
+  =\frac14\sum_{\alpha,\beta=0}^1
+      \sum_{k\in\ZZ^3}^{\prime}
+ P_m(k)V(\|Bk+d_\beta-d_\alpha\|).
+\]
+撇号只删去 $\alpha=\beta$ 且 $k=0$ 的自项。系数 $1/4$ 中有一半来自有向对，另一半来自对两个中心陪集取平均。由第 2 节的绝对可和性，先选一个固定有限指标集，使其外的势绝对值总和小于任给误差，再在集合内部逐项取极限。外部因 $P_m\le1$ 始终受同一界控制。极限是两个中心的每粒子能量平均。两者相等，故所得即 $e(X)$。对各 $m$ 有 $\mu\le E(X_m)/|X_m|$，再令 $X$ 是最优 HCP 即得结论。\qedmark
+
+\clearpage
+\para{合读两篇论文能推出什么}
+第二篇的 $b_*$ 是稳定性有理界，与本篇轴向变量同名。为避免混淆，这里记那个正的常数为 $b_{\rm stab}$。由刚才的有限近似和第二篇定理 1 得
+\[
+ -8.874620143434042<-b_{\rm stab}\le\mu
+ \le e_*\le-8.61107045935 .
+\]
+取负号后，最小稳定性常数 $B=-\mu$ 满足
+\[
+ 8.61107045935\le -e_*\le B\le b_{\rm stab}
+ <8.874620143434042 .
+\]
+\art{a-bound}{左图是截取两套标号的平面投影示意。短连线配对同一晶胞的两个点。右图两端为有理稳定性界的相反数与 HCP 的最优能量，数字只取五位小数。线段表示上下界留下的范围，未给 $\mu$ 指定位置。}
+两个方向的证明使用不同的量词。提供一列有限样品就足以从上面约束 $\mu$。若要把下界提高到 $e_*$，必须有覆盖所有有限样品的能量论证，或另一种足以约束自由极限的论证。上式仍允许严格的 $\mu<e_*$。第一篇的等号分类只对 $\mathcal C_2$ 成立。
+
+\point{三个常见的误读}
+\begin{enumerate}
+\item 即使 $X$ 有许多不同的周期表示，定理判定的是点集。换基、换原点或取一个较大的重复晶胞都不会产生另一个等号构型。
+\item $h_*$ 接近理想层距比，不据此将两者认作相等。实际极小参数通过导数符号与区间包围给出。
+\item 构造满足 $E(X_m)/|X_m|\to e_*$ 的有限样品，并不说明每个 $X_m$ 都在相同粒子数下极小。因此上面的极限论证没有把点集分类自动推广到自由极小样品。
+\end{enumerate}
+
+
+\renewcommand{\refname}{参考文献}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{bst} L. B\'etermin, L. \v Samaj and I. Trav\v enec. Three-dimensional lattice ground states for Riesz and Lennard--Jones type energies. \href{https://arxiv.org/abs/2107.14020}{arXiv:2107.14020}.
+\bibitem{hcp} A. Burrows, S. Cooper and P. Schwerdtfeger. Lattice sum for a hexagonal close-packed structure and its dependence on the $c/a$ ratio of the hexagonal cell parameters. \emph{Phys. Rev. E} \textbf{107} (2023), 065302. \href{https://doi.org/10.1103/PhysRevE.107.065302}{doi:10.1103/PhysRevE.107.065302}.
+
+\bibitem{bl} X. Blanc and M. Lewin. The crystallization conjecture: a review. \emph{EMS Surv. Math. Sci.} 2 (2015), 255--306. \extref{https://doi.org/10.4171/EMSS/13}{doi:10.4171/EMSS/13}.
+\bibitem{local} L. B\'etermin. Local optimality of cubic lattices for interaction energies. \extref{https://arxiv.org/abs/1611.07798}{arXiv:1611.07798}.
+\bibitem{ft} L. Flatley and F. Theil. Face-centered cubic crystallization of atomistic configurations. \extref{https://arxiv.org/abs/1407.0692}{arXiv:1407.0692}.
+\bibitem{ce} H. Cohn and N. Elkies. New upper bounds on sphere packings I. \emph{Ann. of Math.} 157 (2003), 689--714. \extref{https://doi.org/10.4007/annals.2003.157.689}{doi:10.4007/annals.2003.157.689}.
+\bibitem{univ} H. Cohn, A. Kumar, S. D. Miller, D. Radchenko and M. Viazovska. Universal optimality of the $E_8$ and Leech lattices and interpolation formulas. \extref{https://arxiv.org/abs/1902.05438}{arXiv:1902.05438}.
+\bibitem{fly} T. Hales et al. A formal proof of the Kepler conjecture. \extref{https://arxiv.org/abs/1501.02155}{arXiv:1501.02155}.
+
+\end{thebibliography}
+
+
+
+
+\end{document}

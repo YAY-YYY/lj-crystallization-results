@@ -1,0 +1,1428 @@
+% !TeX program = xelatex
+% Compile twice with XeLaTeX or use Tectonic. Keep the figures directory alongside this file.
+% The author line can be set by defining \PaperAuthor and \PaperAffiliation.
+\documentclass[UTF8,12pt,scheme=plain,a4paper]{ctexart}
+\usepackage{amsmath,amssymb,booktabs,geometry,graphicx,xcolor,hyperref}
+\usepackage{unicode-math}
+\geometry{left=30mm,right=30mm,top=28mm,bottom=27mm,headheight=18pt,headsep=8mm}
+\definecolor{ink}{HTML}{182F3C}
+\definecolor{accent}{HTML}{205F86}
+\definecolor{muted}{HTML}{4B626D}
+\definecolor{grid}{HTML}{D6E2E5}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=accent,citecolor=accent,
+  urlcolor=accent,pdftitle={三维 Lennard--Jones 势的稳定性界与热力学极限},pdfauthor={ChatGPT (OpenAI Codex)},bookmarksnumbered=true}
+\providecommand{\PaperAuthor}{}
+\providecommand{\PaperAffiliation}{}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\SSS}{\mathbb S}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\stage}[1]{{\small\ttfamily #1}}
+\newcommand{\para}[1]{\par\smallskip\noindent{\bfseries\color{ink}#1}\enspace}
+\newcommand{\qedmark}{\hspace*{\fill}\nobreak\(\square\)}
+\newcommand{\blk}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\quad\ignorespaces}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\parskip}{3.1pt plus .6pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=9000 \widowpenalty=9500 \displaywidowpenalty=9000
+\raggedbottom
+\allowdisplaybreaks[1]
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\linespread{1.26}
+\setlength{\parindent}{2em}
+\ctexset{section={format=\large\sffamily\bfseries\color{ink},beforeskip=2.3ex,afterskip=.9ex},subsection={format=\normalsize\sffamily\bfseries\color{ink},beforeskip=2ex,afterskip=.7ex}}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\vbox{\hbox to\textwidth{\footnotesize\sffamily\color{muted}三维 Lennard--Jones 势的稳定性界与热力学极限\hfill 图解详稿}\vskip 3pt{\color{grid}\hrule}}}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil{\small\color{muted}\thepage}\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\IfFontExistsTF{SimSun}{\setCJKmainfont[BoldFont={SimHei}]{SimSun}}{}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKsansfont[BoldFont={Microsoft YaHei Bold}]{Microsoft YaHei}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\newcommand{\file}[1]{{\small\ttfamily\color{accent}\detokenize{#1}}}
+\newcommand{\proofstart}{\par\noindent\textbf{证明}\enspace}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\keybox}[1]{\par\medskip\noindent\textsf{\textbf{\color{accent}#1}}\quad}
+\setlength{\emergencystretch}{4em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{11pt plus 2pt minus 1pt}
+\setlength{\intextsep}{11pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{5em}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.83}
+\renewcommand{\textfraction}{.09}
+\renewcommand{\floatpagefraction}{.68}
+\renewcommand{\contentsname}{阅读目录}
+\setcounter{tocdepth}{2}
+\newcommand{\art}[2]{%
+\begin{figure}[htbp]\centering
+{\color{grid}\rule{\linewidth}{.5pt}}\par\vskip2pt
+\includegraphics[width=\linewidth]{figures/#1.pdf}\par
+\refstepcounter{figure}\label{fig:#1}
+\begin{minipage}{.988\linewidth}\small\raggedright
+{\sffamily\bfseries\color{accent}图 \thefigure}\hspace{.8em}#2
+\end{minipage}\par
+{\color{grid}\rule{\linewidth}{.45pt}}\end{figure}}
+\newcommand{\point}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\par\nobreak\smallskip}
+\newcommand{\bridge}[2]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\enspace#2\par\smallskip}
+\newcommand{\reader}[1]{\bridge{复算提示}{#1}}
+\newcommand{\casework}[1]{\bridge{算例}{#1}}
+\newcommand{\checkthis}[1]{\bridge{条件检查}{#1}}
+\newcommand{\sourcecheck}[1]{\par\smallskip{\small\color{muted}\noindent 证明定位\enspace#1\par}\smallskip}
+\newcommand{\proofpart}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\longtab}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.18}#1\end{center}}
+\newcommand{\extref}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\Rd}{\mathbb R^3}
+\newcommand{\ct}[1]{\mathrm{#1}}
+\newcommand{\dii}{\mathop{}\!\mathrm d}
+\newcommand{\half}{\tfrac12}
+\newcommand{\sqn}[1]{\left\|#1\right\|^2}
+\newcommand{\pd}{\partial}
+\newcommand{\norms}{\mathcal N}
+\AddToHookNext{shipout/foreground}{\put(85,-61){\color{accent}\sffamily\fontsize{9.5}{11}\selectfont 主要数学推导与撰写\quad\textbf{ChatGPT (OpenAI Codex)}}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent}数学物理 \quad / \quad 图解证明详稿 \hfill P9 \quad 2026 年 12 月}\par
+\vspace{3pt}{\color{accent}\hrule height 1.1pt}\vspace{11pt}
+\noindent{\LARGE\sffamily\bfseries\color{ink}三维 Lennard--Jones 势的稳定性界\\[4pt]与自由热力学极限\par}
+\ifx\PaperAuthor\empty\else
+\medskip\noindent{\large\PaperAuthor\par}\noindent{\small\PaperAffiliation\par}
+\fi
+\medskip
+
+\newcommand{\stepnote}[2]{\par\smallskip\noindent{\sffamily\bfseries\color{accent}#1}\enspace #2\par\smallskip}
+\newcommand{\skipcalc}[1]{\stepnote{略去运算}{#1}}
+\newcommand{\cert}[1]{\par\medskip\begingroup\small\color{muted}\raggedright\noindent{\sffamily\bfseries\color{accent}电子证明}\enspace #1\par\endgroup\smallskip}
+\newcommand{\why}[1]{\stepnote{这一步的作用}{#1}}
+\newcommand{\known}[1]{\stepnote{调用的定理}{#1}}
+\noindent\textbf{摘要}\quad
+设 $X$ 是三维欧氏空间中的有限点集，$E(X)$ 是无序异点对势 $r^{-12}-2r^{-6}$ 的总和。本文用一个对所有样品共同有效的有理数证明
+$B=\sup_{X\ne\varnothing}(-E(X)/|X|)<8.874620143434042$。
+证明先用最短边两次排除，随后把正定径向核与四次伸缩的球谐角核结合。三角形局部误差用测试圆上的观测量控制。双相位比较产生的补偿在全体短点对之间重新求和。所有有限证书均以整数运算和实数语义在 Lean 中连接到无条件主定理。最后证明固定粒子数的每粒子最优能量随粒子数增大趋于 $-B$，且任何非空有限样品都不取到该极限。
+\par\smallskip\noindent{\small\textbf{关键词}\quad 稳定性常数，正定核，球谐函数，热力学极限，计算机辅助证明}
+
+
+\point{一条归约，三项不等式}
+\noindent\includegraphics[width=\linewidth]{figures/b-flow.pdf}
+\par\smallskip{\small\noindent\color{muted}箭头标示一种阅读顺序。第 4 格的径向正定性可以独立阅读。第 5 至 7 格合起来给出角向估计。两路结果经第 8 格的逐对比较汇合，最后用第 3 格消去分离条件。}
+\clearpage
+\begingroup\footnotesize\linespread{1.05}\selectfont\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\clearpage
+
+\section{定义与结果}
+取 $\RR^3$ 上的欧氏距离 $r_{xy}=\|x-y\|$。对任意有限点集 $X$ 和任意只在正距离上使用的函数 $f$，定义有向和
+\[
+ \mathcal P_X(f)=\sum_{x\in X}\sum_{y\in X,\ y\ne x}f(r_{xy}).
+\]
+令 $V(r)=r^{-12}-2r^{-6}$，$E(X)=\mathcal P_X(V)/2$，$N=|X|$。点集不计重数。势在 $r=1$ 处取得最小值 $-1$。采用 $4(r^{-12}-r^{-6})$ 的写法时，长度统一乘 $2^{1/6}$ 即可互换，稳定性常数不变。关于最短距离与稳定性常数之间的联系，可参看 Yuhjtman \cite{yuh}。这里要约束的是允许粒子数、体积和形状都变化的样品，故固定晶格族的极小化不能直接给出所需下界。
+
+\blk{定理 1（无条件稳定性）}
+设
+\begin{equation}\label{exact}
+ b_*=\frac{1774924028686808322153834752203779694327509898611}
+ {200000000000000000000000000000000000000000000000}.
+\end{equation}
+对任意有限 $X\subset\RR^3$，有 $E(X)\ge-b_*N$。特别地
+\[
+ B=\sup_{0<N<\infty}\frac{-E(X)}{N}\le b_*<8.874620143434042.
+\]
+此处上确界对所有非空有限点集取。$B$ 也是使上述非严格稳定性不等式对所有样品同时成立的最小常数。
+
+
+\art{potential}{横坐标用势阱位置作单位。左图中 $r=2^{-1/6}$ 是势能变号点。右图中 $r=1$ 是力变号点。稍小于 1 的距离可能既有负的势能，又产生排斥力。}
+
+\blk{定理 2（自由热力学极限）}
+设 $e_n=\inf_{|X|=n} E(X)/n$，$n\ge1$，$\mu=\inf_{X\ne\varnothing}E(X)/|X|$。则
+\[
+ \lim_{n\to\infty}e_n=\mu=-B>-8.874620143434042,\qquad
+ \mu<E(X)/|X|\quad(X\ne\varnothing).
+\]
+这里没有外场、固定密度或周期边界的限制。本文不确定 $B$ 的精确值。
+
+\para{证明路线}
+约化步骤只需 $b\ge8.87$。用 $D_*=0.763$ 表示待检验样品的物理分离度，$d=0.762$ 表示角核要求的分离度。二者的区别允许一个小于一的伸缩因子。下文先给出合并所需的精确条件，然后逐一证明。计算机辅助部分以附包 \file{LJ/} 为源目录，所列模块名省略扩展名。
+
+
+
+\subsection{先看二体问题，再看粒子数的作用}
+把 $t=r^{-6}$ 看成变量，$V(r)=(t-1)^2-1$。于是 $V\ge-1$，且 $V<0$ 当且仅当 $r>2^{-1/6}$。求导有 $V'(r)=12r^{-13}(r^6-1)$。若令粒子间距增加，力沿这个坐标的分量为 $-V'(r)$。这解释了图 \ref{fig:potential} 中两个变号点的差异。第三节要将势能和力相加，第八节复制样品时只用负势能。
+
+\casework{两点距离取 1 时，唯一的无序点对贡献 $-1$，有向和贡献 $-2$，每粒子能量为 $-1/2$。取边长 1 的正四面体，共有六个这样的无序点对，每粒子能量降至 $-3/2$。若所有相互距离都取 1，则以第一点为原点的 $N-1$ 个向量有 Gram 矩阵 $(I+\mathbf{1}\mathbf{1}^{\top})/2$。它正定而秩不大于 3，因此 $N\le4$。仅这个事实还没有估计略偏离 1 的点对有多少。}
+\art{b-order}{四个点的六条无序边与十六个有序位置。右图的两种冷色分别对应一条边的两个方向。橙色自项只在辅助核中使用。势能从不代入 $r=0$。}
+
+\para{长度单位与整体伸缩}
+令 $W(t)=4(t^{-12}-t^{-6})$。代入 $t=2^{1/6}r$ 得 $W(t)=V(r)$。因为所有有限点集在这一伸缩下双射，且势值不变，两个问题的 $B$ 相同。第七节另有四个伸缩，只作用在辅助不等式上，比较对象一直是原物理距离的 $V$。
+
+\para{和已有工作的关系}
+最短键与稳定性估计的联系可从 \cite{yuh} 入手。关于固定粒子数的最优簇中最近点对问题，可参看 \cite{kw}。Pérez-Sánchez 的公开材料 \cite{ps} 提供了另一份以 Lean 核查能量下界的例子。本文给出一组指定的有理数据及其证明，证明不依赖对其他数据集的比较。正定函数的使用与球堆积线性规划 \cite{ce} 相关，保留夹角信息的动机也可与三点界 \cite{three} 比较。这里处理的是带有长程吸引和短程排斥的势能。
+
+\subsection{为什么要同时使用三种不等式}
+仅知道一对粒子的势能不低于 $-1$，只能得到 $E(X)\ge-N(N-1)/2$。这是二次量，无法控制 $E(X)/N$。关键是三维几何不允许任意多的点对同时取到势阱。本文用三步把这种限制转化为线性估计。
+\begin{enumerate}
+\item 假设存在违反线性界的样品。在最小粒子数处，删去任何一点都会损失足够大的吸引。把这一点与最短键方向上的力平衡合用，排除过短的距离。
+\item 对分离样品，在每个粒子处观察邻居方向。一个方向与另一个方向有多大夹角，等价于三角形的第三边有多长。用平方和把这类限制化为三边函数。
+\item 三边函数必须重新合并为两点距离的函数，才能和势逐项比较。测试圆给出容量限制，短点对补偿则让这一步足够精确。最后在一条实轴上检查所有物理距离。
+\end{enumerate}
+为便于复核，文中用“略去运算”指出可重复的中间计算，用“电子证明”指出实际使用的整数表与证明模块，用“调用的定理”指出采用的标准结果。最后附有从结论反查证书的顺序。
+
+
+\art{b-linear}{左图比较逐对估计和本文线性界，两者都可用，后者在大 $N$ 时控制每粒子能量。右图用两列数说明逐项严格小于某数与拥有统一正余量的区别。}
+\para{上确界的一个陷阱}
+以 $a_n=1-0.62/n$ 为例，每个 $a_n$ 都小于 1，但上确界就是 1。若换成 $a_n=0.74-0.33/n$，则可以先对所有 $n$ 证明 $a_n\le0.74$，再得到 $\sup a_n\le0.74<1$。定理 1 中的分数承担 0.74 的角色。它和标题中常用的十进制数非常接近，所以复核严格性时必须保留整数。
+
+\point{读者怎样判断结论的范围}
+记 $\mathcal X$ 为所有非空有限样品。即使给出了一个很好的晶体，并能以有限样品逼近它的每粒子能量 $h$，由定义也只有 $\mu\le h$。定理 1 提供从另一侧夹住 $\mu$ 的一个数。要使两侧相等，需要额外的论证。关于结晶问题与更大范围内的变分问题，可参看 \cite{bl}。
+
+\point{符号按使用范围分组}
+\longtab{\begin{tabular}{@{}p{.21\linewidth}p{.26\linewidth}p{.44\linewidth}@{}}\toprule
+使用范围&记号&读法\\\midrule
+全文&$V,E,N$&成对势、无序对总能量、点数\\
+全文&$B,\mu,e_n$&最小稳定性常数、自由体能、固定点数的每粒子下确界\\
+第 2、7 节&$K,L,H_i,F_i,c_i$&辅助核、总倍率、四项正权、单边费用、自项\\
+第 3 节&$D,l,\kappa$&试验的最小距离、换算长度、$l^6$\\
+第 4 至 6 节&$r,s,t$&同一三角形的三条边，以局部伸缩后的长度计\\
+第 5 节&$D,W,F$&此处 $D=d^2/2$，其余为观察点的空余与补偿\\
+第 7 节&$s,q_i,x$&此处 $s=3.6$，$q_i$ 是四个倍率，$x=(r/s)^2$\\
+第 8 节&$U,\Phi$&取出的子集与被切断的跨界作用的相反数\\\bottomrule\end{tabular}}
+\reader{若只想理解为什么有常数倍于粒子数的整体界，先读第 2 节，再看第 3 节末尾与第 7 节结尾。若想核对数值来自何处，可先读附录中的分数复算，随后分别回到第 3、5、6、7 节。}
+
+\clearpage
+\section{一个合并原理}
+设正整数 $L$、正实数 $s$、核 $K$、四个正权 $H_i$、四个费用函数 $F_i$ 与数 $c_i\ge0$ 满足
+\begin{align}
+ &\sum_{x,y\in X} K(r_{xy}/s)\ge0,\label{pd}\\
+ &\mathcal P_X(F_i)+Nc_i\ge0\quad(1\le i\le4),\label{angular}\\
+ &K(r/s)+\sum_i H_iF_i(r)\le LV(r)\quad (r\ge D_*).\label{radial}
+\end{align}
+式 \eqref{angular} 只需对 $D_*$ 分离样品成立。式 \eqref{pd} 包含自项，另外两式只比较异点对。用式 \eqref{radial} 对异点对求和，得到
+\[
+ 2LE(X)\ge-N\left(K(0)+\sum_iH_ic_i\right).
+\]
+因此证书需要证明的标量恒等式是
+\begin{equation}\label{ratio}
+ \frac{K(0)+\sum_iH_ic_i}{2L}=b_* .
+\end{equation}
+后文将使用的 $F_i$ 已经包括相应的伸缩，$\mathcal P_X$ 不再二次缩放。式 \eqref{ratio} 采用同一个分数对所有点集求界，避免对上确界误用逐点严格性。
+
+\para{把合并式逐行写出}
+这里最容易混淆的是自项和因子二。因为 $\sum_{x,y}K(r_{xy}/s)=N K(0)+\mathcal P_X(r\mapsto K(r/s))$，所以
+\[
+\begin{aligned}
+ 2LE(X)&=\mathcal P_X(LV)\\
+ &\ge\mathcal P_X(r\mapsto K(r/s))+\sum_i H_i\mathcal P_X(F_i)\\
+ &\ge-N K(0)-N\sum_i H_i c_i=-2LNb_* .
+\end{aligned}
+\]
+第二行只涉及异点，第三行才补回每个中心的一次自项。若只证明对每个 $X$ 有 $-E(X)/N<C$，取上确界一般只能得到 $B\le C$。这里中间还有一个固定的 $b_*<C$，故可保留严格不等号。
+
+
+
+\subsection{把误差写成三组非负数}
+以下给出与合并原理等价的核算。设 $X$ 已分离，令
+\[
+\begin{aligned}
+ D_{\rm sph}&=\sum_{x,y\in X}K(r_{xy}/s),\\
+ D_i&=H_i\bigl(\mathcal P_X(F_i)+Nc_i\bigr),\\
+ D_{\rm pair}&=\mathcal P_X\left(r\mapsto LV(r)-K(r/s)-\sum_i H_iF_i(r)\right).
+\end{aligned}
+\]
+每个量非负的原因各不相同。第一项中单个 $K(r/s)$ 可以为负，整体由平方和控制。第二行必须对全体点先求和，才可使用角向不等式。第三行的括号逐点非负。把它们相加，按 $K$、$F_i$、$V$ 三组同类项约去，得到精确恒等式
+\[
+ D_{\rm sph}+\sum_iD_i+D_{\rm pair}=2L\big(E(X)+Nb_*\big).
+\]
+这个恒等式也说明，若想找所有等号情形，三组非负量都必须为零。本文只需不等式。
+\art{b-account}{左图的两个下界分别来自把自项移到右边及角向平方和。右图按 $2L$ 归一化，显示 $K(0)$ 与四个 $H_i c_i$ 的贡献。标签显示四位小数，证明按整数求和。}
+
+\casework{若 $X=\{x,y\}$，记 $r=\|x-y\|$。此时 $D_{\rm sph}=2K(0)+2K(r/s)$，$D_i=2H_i(F_i(r)+c_i)$，$D_{\rm pair}=2LV(r)-2K(r/s)-2\sum_iH_iF_i(r)$。三行相加只余 $2LV(r)+2K(0)+2\sum_iH_ic_i=2L(V(r)+2b_*)$。若误把自项加两次，这个两点检查就不会通过。}
+
+\para{接下来要证明的四件事}
+\longtab{\begin{tabular}{@{}p{.18\linewidth}p{.46\linewidth}p{.27\linewidth}@{}}
+\toprule
+位置&所需结论&适用样品\\\midrule
+第 3 节&任何对分离样品成立的合适界都可推广&反设存在违反者\\
+第 4 至 6 节&由角向平方和得到式 \eqref{fee}&放缩后距离至少 $d$\\
+第 7 节前半&非负谱给出式 \eqref{pd}&无分离要求\\
+第 7 节后半&逐距离比较与分数恒等式&物理距离至少 $D_*$\\\bottomrule
+\end{tabular}}
+先证明归约时可以把 $b$ 当作任意满足门槛的参数。直到最后用引理 6 算出 $b_*$ 以后，才把该数代入引理 3。这种安排避免把尚未获得的全局稳定性拿来证明分离性。
+
+\clearpage
+\section{从任意样品到分离样品}\label{short}
+\blk{引理 3}
+若 $b\ge8.87$ 且所有 $D_*$ 分离的有限点集满足 $E(X)\ge-bN$，则该不等式对任意有限点集成立。
+
+
+\para{量词说明}
+一个由两颗相距 $0.1$ 的粒子组成的样品当然可能出现。引理并不限制这样的样品能否存在。它说若有任何样品能击穿候选下界，就有一个间距至少 $D_*$ 的样品也能击穿它。下面按逆否命题的反证写出细节。
+
+\subsection{最小违反者与投影力}
+设反例存在，取粒子数 $N$ 最小者。为在不紧的构型空间中合法求导，给粒子加标号，在足够短的距离内把势截为常数 $M$，并在总能量中加上 $\epsilon\sum_x\|x\|^2$。取 $M$ 使原反例不变且 $M-\binom N2+1>0$。这可由 $V(0+)=+\infty$ 做到。选 $0<\epsilon\le1/10$ 足够小，使原反例的惩罚能量仍小于 $-bN$。连续且胁迫的目标函数有极小值。若有一对位于截断区，其他各对至多贡献单位吸引，便与极小值为负矛盾。故极小点的真实势可微，实际能量也小于 $-bN$。
+
+删去任一点 $x$ 后可用最小点数假设，故
+\[
+ \sum_{z\ne x}V(\|z-x\|)=E(X)-E(X\mathbin{\backslash}\{x\})<-b.
+\]
+取最短键 $x,y$，令 $a=\|y-x\|$，$n=(y-x)/a$，选方向使 $\|x\|\le\|y\|$。必有 $a<D_*$。由 $2\langle x,n\rangle\ge-a$ 及极小值的一阶条件，
+\[
+ \sum_{z\ne x}12\langle z-x,n\rangle
+     (\|z-x\|^{-8}-\|z-x\|^{-14})
+    =2\epsilon\langle x,n\rangle\ge-1/10 .
+\]
+见 \file{SepMin}、\file{SepTrap}、\file{SepForce}、\file{SepShort}。
+
+
+
+\art{b-force}{左图中删点只消去橙色边。右图只沿单位向量 $n$ 移动 $x$，对每个 $z$ 只需要它在该轴上的投影。示意位置用于说明求和方式，不代表一个实际的违反者。}
+\para{最小性使用了两次}
+第一次在正整数中选最小的点数。它保证所有少一个点的竞争者满足下界。第二次在给定点数的连续空间中，选带惩罚的目标极小点。它保证能够求导。第二次选择可以更换所有粒子的位置，得到的真实能量仍然严格小于 $-bN$，所以第一次选择给出的删点不等式对新样品的每个点仍成立。
+\[
+ \underbrace{E(X)}_{<-bN}-
+ \underbrace{E(X\mathbin{\backslash}\{x\})}_{\ge-b(N-1)}<-b.
+\]
+这还解释了为何要从严格的违反出发。后面的容量估计允许在数值门槛上取等，严格性由这一行保留。
+
+\para{惩罚极小化的细节}
+\known{在有限维空间中，非空紧集上的连续实函数取得最小值。这里把截断后的势延拓为 $V_M(0)=M$、$V_M(r)=\min(V(r),M)$。即使出现重合点，目标也连续。其下界为 $-\binom N2+\epsilon\sum_x\|x\|^2$，故任一非空次水平集都是有界闭集。}
+原反例只有有限个正距离，先取 $M$ 大于其所有势值，再选 $\epsilon$，两次选择不冲突。极小点若有 $V_M=M$ 的点对，总目标至少为 $M-(\binom N2-1)>0$。故没有点重合，且极小点附近所有势均未被截断。一点样品能量为零，所以 $N\ge2$。
+
+为核对导数的方向，只移动 $x$ 到 $x+\tau n$。令 $r=\|z-x\|$，则
+\[
+ \left.\frac{\dd}{\dd\tau}\|z-x-\tau n\|\right|_{\tau=0}
+    =-\langle z-x,n\rangle/r,\qquad V'(r)=12(r^{-7}-r^{-13}) .
+\]
+与惩罚项导数 $2\epsilon\langle x,n\rangle$ 相加置零即得投影力等式。交换最短键的两个端点不改变其长度，故可令
+$0\le\|y\|^2-\|x\|^2=2a\langle x,n\rangle+a^2$。惩罚误差于是至少为 $-\epsilon a\ge-1/10$。整个估计对所选的小 $\epsilon$ 一致，无需假设无惩罚极小点存在，也不用让其位置收敛。
+
+\subsection{锚点估计}
+先取阈值 $D=d$，仅在 $a<D$ 时使用。随后取 $D=D_*$。置 $l=a/D$、$\kappa=l^6$，将除 $x$ 外的点平移再除以 $l$ 得集合 $Y$。其点间距与各半径均至少 $D$，且含锚点 $Dn$。令 $k=19.0129699695$，
+\[
+ P_\kappa(r,u)=12u(\kappa r^{-7}-r^{-13})
+                -k(r^{-12}-2\kappa r^{-6}),\quad
+ u=\langle z,n\rangle/\|z\| .
+\]
+把投影力乘 $l^{13}$，势行不等式乘 $-kl^{12}$，相加得
+\begin{equation}\label{demand}
+ kb\kappa^2-\tfrac1{10}<\sum_{z\in Y}P_\kappa(\|z\|,u).
+\end{equation}
+因 $12u+2kr\ge0$，故 $P_\kappa\le P_1$。单独保留锚点，其余各点必须提供严格大于下式的总和
+\[
+ A_D=12D^{-13}+kD^{-12}-\tfrac1{10}
+       -(12D^{-7}+2kD^{-6})\kappa+kb\kappa^2 .
+\]
+当 $D=0.762$ 时，用 $b\ge8.7$ 对二次式配方得 $A_D\ge792.8$。若排除此情形，则第二次适用
+$\kappa\ge(0.762/0.763)^6\ge0.992$。在 $b=8.87$ 处该二次式在这个区间单调递增，于是 $A_{D_*}\ge787.9$。分别见 \file{SepPay} 与 \file{Tight/Pay}。
+
+
+
+\art{b-anchor}{将最短边除以 $l$，使它恰好长 $D$。蓝色和橙色虚线圈内部都不能再出现其他点。右侧非锚点与橙色锚点的距离限制给出角变量 $u$ 的上界。}
+\para{从两个不等式消去负幂中的尺度}
+固定 $z\in Y$，它在原构型的位移为 $lr e$，其中 $e$ 为单位向量，$u=e\cdot n$。把两行分别放大到共同的距离尺度，得到
+\[
+\begin{aligned}
+ l^{13}\cdot 12lru\bigl((lr)^{-8}-(lr)^{-14}\bigr)
+   &=12u(\kappa r^{-7}-r^{-13}),\\
+ -kl^{12}V(lr)&=-k(r^{-12}-2\kappa r^{-6}).
+\end{aligned}
+\]
+第一行求和至少为 $-l^{13}/10\ge-1/10$。第二行求和严格大于 $kbl^{12}$。锚点恰有 $(r,u)=(D,1)$，其贡献可能很负。若也把它的 $\kappa$ 放宽成 1，就会损失对 $a$ 的信息。保留锚点原值并移项，得到
+\[
+ \sum_{z\ne Dn}P_1(\|z\|,u)
+ \ \ge\sum_{z\ne Dn}P_\kappa(\|z\|,u)
+ \ >kb\kappa^2-\tfrac1{10}-P_\kappa(D,1).
+\]
+右端就是 $A_D$。这里 $P_1$ 指把下标 $\kappa$ 取成 1。第四节会重新用 $P_\ell$ 表示 Legendre 多项式。
+
+\para{两次排除为什么有区别}
+令 $a_0=12D^{-13}+kD^{-12}-1/10$，$a_1=12D^{-7}+2kD^{-6}$。则在 $b\ge b_0>0$ 时
+\[
+ A_D\ge a_0-\frac{a_1^2}{4kb_0}
+             +kb_0\left(\kappa-\frac{a_1}{2kb_0}\right)^2 .
+\]
+第一次取 $(D,b_0)=(.762,8.7)$，常数项大于 $792.91$，不需要对 $\kappa$ 再作限制。若直接用第二个阈值 $(.763,8.87)$，常数项只有约 $782.24$，不足以完成矛盾。第一次完成后，第二次在 $a<.763$ 的假设下还有 $a\ge.762$。抛物线的顶点横坐标小于 $.808$，而 $\kappa\ge.992$，故以 $.992$ 代入便得到大于 $787.96$ 的下界。
+\skipcalc{原距离为 $lr$。每个力项乘 $l^{13}$ 后分别出现 $l^6$ 和 $1$，每个势项乘 $l^{12}$ 后分别出现 $1$ 和 $l^6$。右侧的 $kb$ 因此变成 $kbl^{12}=kb\kappa^2$。再用 $l\le1$ 放宽误差，并从总和中扣去 $P_\kappa(D,1)$。$\partial_\kappa P_\kappa=r^{-7}(12u+2kr)>0$ 对 $r\ge.762$、$|u|\le1$ 成立，这一步只对非锚点使用。}
+
+
+\art{b-parabola}{用两轮各自的 $b_0$ 画出的需求曲线。右图的浅橙条为第一轮之后可能剩下的部分。图中第二个顶点说明，若丢掉第一次排除得到的信息，预算不足以产生矛盾。}
+\para{代入数值时保留方向}
+为了读清两次比较，可以在最后一步之前才做取整。下表中顶点和极小值的最后一位只作近似，最后一列向下放宽。
+\longtab{\begin{tabular}{@{}rrrrr@{}}\toprule
+$D$&顶点横坐标&全区间极小值&所用区间左端&需求下界\\\midrule
+$.762$&$.83031536$&$792.913401$&$0$&$792.8$\\
+$.763$&$.80770837$&$782.236749$&$.992$&$787.9$\\\bottomrule\end{tabular}}
+两行的二次项系数 $kb_0$ 都为正。对给定的 $\kappa$，提高 $b$ 只能提高 $A_D$，故表中的选择在 $b\ge8.87$ 时均安全。第二行只在第一行已排除更短边后使用，不能把两行的较优数字自由组合。
+
+\subsection{球面探针与远尾}
+设 $A+C=D$，$0<C<A$，$2A^2\le D^2$。在任意观察点处，给距离 $t$ 的粒子赋权
+\[
+ g(t)=\begin{cases}1,&t\le C,\\(1-t^2/A^2)_+,&t>C.\end{cases}
+\]
+权重之和不超过一。若有一颗在平台内，其余点均距观察点至少 $A$。否则对 $m$ 个正权点的位移向量 $v_j$ 利用
+\[
+ m\sum_j\|v_j\|^2-\left\|\sum_jv_j\right\|^2
+ =\sum_{i<j}\|v_i-v_j\|^2\ge m(m-1)D^2/2
+\]
+即得。$m=0$ 单独显然成立。
+
+\art{b-capacity}{$g$ 在 $C$ 处取值 1，右极限较小。右图取极端情形，第一颗粒子离观察点恰好为 $C$。第二颗若在反方向上距第一颗 $D$，它恰落在权重为零的边界上。}
+\para{为什么在每个位置都能控制总占用}
+设观察点为 $o$，将所有参与点同时平移 $-o$。每个 $\|v_j\|^2$ 在所有无序对的平方差中出现 $m-1$ 次，内积项为 $-2\sum_{i<j}v_i\cdot v_j$。将 $\|\sum_jv_j\|^2$ 展开即得上面的恒等式。没有平台点时，
+\[
+ \sum_j g(\|v_j\|)=m-A^{-2}\sum_j\|v_j\|^2
+ \le m-\frac{(m-1)D^2}{2A^2}\le1 .
+\]
+若存在平台点，三角不等式立即给出其他粒子到 $o$ 至少为 $D-C=A$。允许粒子在这些闭球边界上，对点态估计没有漏洞。
+
+
+在半径 $R$ 的观察球上，以非负二次角权
+$u_0+u_1\langle n,\omega\rangle+u_2 P_2(\langle n,\omega\rangle)$
+取平均，$P_2(t)=(3t^2-1)/2$。其球面平均为 $u_0$。记各探针对一颗粒子的总贡献为 $J(r,u)$，则 $\sum_Y J\le\sum u_0$，权系数按表中公分母和半径归一化。为了验证 $J\ge P_1$，取 $z=re$，令 $v=1-e\cdot\omega$，$T=(r-R)^2$。方位角平均后的角权为
+\[
+ u_0+u_1u(1-v)+u_2 P_2(u)P_2(1-v).
+\]
+此式由垂直方向余弦的一阶矩零、二阶矩 $1/2$ 得出。观测距离平方为 $T+2Rrv$。把 $g$ 写成半径 $A$ 的截断抛物线及半径 $C$ 的补偿。两项的分子依次为
+$(A^2-T)-2Rrv$ 和 $T+2Rrv$。对每一项 $B+Hrv$，支撑半径记为 $a_0$，置 $\gamma=(a_0^2-T)_+/(2R)$。表内 $R\ge A$，故积分上端 $\gamma/r\le2$。逐项积分为
+\[
+ r^3\int_0^{\gamma/r}\!\!\!v^j(B+Hrv)\frac{\dd v}{2A^2}
+ =\frac{r^{2-j}}{2A^2}\left(\frac{B\gamma^{j+1}}{j+1}
+                +\frac{H\gamma^{j+2}}{j+2}\right),\quad j=0,1,2 .
+\]
+平台端点的取值不影响积分。
+
+\art{b-probe}{左图给出两球相交的轴截面。蓝圆是观察球的截面，绿色粗弧上的观察点有正占用，橙弧另有平台补偿。右图以 $v=1-e\cdot\omega$ 展开球面带。所示半径是讲解用的近似值。}
+\para{两个截断怎样落在同一个积分内}
+把 $t^2=T+2Rrv$ 代入，逐点有
+\[
+ A^2g(t)=(A^2-t^2)_+ +t^2{\bf1}_{t\le C}.
+\]
+因此先在 $0\le v\le v_A$ 积分 $A^2-T-2Rrv$，再在 $0\le v\le v_C$ 积分 $T+2Rrv$，其中 $v_h=(h^2-T)_+/(2Rr)$。在端点 $v_h=0$ 时对应的积分为零。因 $R,r>0$ 且 $h\le R$，有 $h^2\le (R+r)^2$，所以 $v_h\le2$，不用再加一个截断。
+
+
+锚点距离给出 $-1\le u\le\min(1,r/(2D))$。按所有截断端点及 $2D$ 分段，在每段把角区间平分。对二次多项式 $a+bu+cu^2$，在 $[p,q]$ 上检查两端值及 $a+b(p+q)/2+cpq$ 非负，即 Bernstein 三系数判据。清除正分母后，径向变量只需一元多项式符号检查。两次检查的参数如下。
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$D$ & $A$ & $C$ & 探针数 & 径向段数 & 扣除锚点的近场上界\\\midrule
+0.762&0.538734&0.223266&23&91&787.6\\
+0.763&0.539441&0.223559&40&147&782.7\\\bottomrule
+\end{tabular}
+\end{center}
+最后一列来自 $\sum u_0-J(D,1)$，必须扣去同一锚点。整数探针及验证分别见 \file{SepCertificate}、\file{Tight/Certificate}，积分和比较的通用推导见对应的 \file{Moments}、\file{Probe}、\file{Budget} 与 \file{Span} 模块。
+
+对 $r\ge7$，有 $P_1(r,u)\le40r^{-6}$。不交的 $D/2$ 球给出闭半径 $r$ 内点数至多 $(1+2r/D)^3\le22r^3$。按半径递增排序远点，第 $m$ 点满足 $r_m^{-6}\le\min(7^{-6},484/m^2)$。前 7600 项用常数，其后用 $1/m^2\le1/(m-1)-1/m$，得
+\[
+ 40(7600/7^6+484/7600)<5.2.
+\]
+故两次总和分别至多为 $792.8$ 和 $787.9$，与式 \eqref{demand} 的严格性矛盾。第二次排除以后得到 $a\ge D_*$，完成引理 3。正式合并见 \file{Tight/Final}。\qedmark
+
+
+
+\art{b-tail}{左图的非锚点必须在蓝色域内。橙点本身不受与自身的分离条件约束，要单独扣减。右图用排序序号表示尾项，蓝、橙两条界取较小者。竖线标出计算中选的 7600。}
+\para{角域与远尾的具体由来}
+将 $\|re-Dn\|^2\ge D^2$ 展开，消去两侧 $D^2$，除以 $2Dr$ 得 $u\le r/(2D)$。锚点不满足这条由两个不同点推出的不等式。总积分上界应用于包含锚点的集合，再把锚点的积分贡献减去，就可以仅在蓝色域上检验 $P_1\le J$。由于各探针贡献非负，限制为近场不会增加预算。
+
+对 $r\ge7$，丢掉负项并用 $|u|\le1$ 与 $r^{-7}>r^{-13}$，
+\[
+ P_1(r,u)\le r^{-6}(12/r+2k)<40r^{-6}.
+\]
+以各点为中心的开球半径 $D/2$，两两不相交。若中心距原点不超过 $r$，所有小球都装在半径 $r+D/2$ 的球内。比较体积并用 $(1/7+2/.762)^3<22$ 即得点数界。令远点按半径排列，即使存在并列，第 $m$ 点所在闭球内至少有 $m$ 点，所以 $m\le22r_m^3$。将此式平方后取倒数给出 $484/m^2$。样品只有有限个点，把剩余的正上界继续累加到无穷仍给出上界。
+
+\subsection{复核球面探针的三项细节}
+\para{第一项，球上积分的归一化}
+令 $\omega$ 在单位球面上均匀分布。用 $e$ 作北极，则 $e\cdot\omega$ 的密度为 $1/2$，这是把球面积元 $\sin\theta\,\dd\theta\,\dd\phi/(4\pi)$ 换成 $\dd(\cos\theta)$ 得到的。令 $u=e\cdot n$、$c=e\cdot\omega$。固定 $c$ 时有
+\[
+ n\cdot\omega=uc+\sqrt{1-u^2}\sqrt{1-c^2}\cos\phi .
+\]
+对 $\phi$ 平均，一次矩为 $uc$，二次矩为 $u^2c^2+(1-u^2)(1-c^2)/2$。乘 $3/2$ 再减 $1/2$ 即得 $P_2(u)P_2(c)$。这也覆盖 $u=\pm1$ 的退化情形。
+
+\para{第二项，一行整数怎样变成探针}
+两张表均以 $10^{-6}$ 为长度单位。一行 $(R_0,U,V_0,W_0)$ 给出半径 $R=R_0/10^6$ 和角权
+\[
+ \frac{R_0^3}{10^{28}}\left(U+V_0t+W_0P_2(t)\right),\qquad t=n\cdot\omega .
+\]
+例如第一张表的首行是
+\[
+ (750000,2112130764751,-2667954650201,3557272866935).
+\]
+角权的两倍去掉正因子后是 $3W_0t^2+2V_0t+2U-W_0$。若 $3W_0\le|V_0|$，极小值可在某端点取得，只须 $U+W_0\ge|V_0|$。否则顶点在区间内，检查 $V_0^2\le3W_0(2U-W_0)$。平均质量正是 $R_0^3U/10^{28}$。总质量依次约为 $808.714$、$804.603$。它们大于要用的预算，因为观察球已经被锚点占去一部分容量。扣去锚点的贡献后才可支付其他点。
+\cert{省略其余 62 行的代入运算。原始数据在 \file{SepCertificate.table} 和 \file{Tight/Certificate.table}。非负性见两组 \file{Rows} 的 \file{valid_spec}，对角扣减见 \file{Budget} 中的 \file{cost}。正文中两个总质量近似数仅供查错，证明直接比较整数。}
+
+
+\para{直接复算扣除量}
+锚点满足 $u=1$，取 $r=D$。忽略统一因子 $R_0^3/10^{28}$ 后，把一行探针的角权写成 $w_0+w_1v+w_2v^2$，得到
+\[
+ (w_0,w_1,w_2)=(U+V_0+W_0,-V_0-3W_0,3W_0/2).
+\]
+因此只需反复用 $v_h^{j+1}/(j+1)$，无需数值积分。下表为按原始 63 行独立复算所得的显示值，严格比较使用有理数。
+\longtab{\begin{tabular}{@{}rrrrr@{}}\toprule
+$D$&总质量&$J(D,1)$&剩余质量&加远尾后\\\midrule
+$.762$&$808.713566$&$21.423514$&$787.290052$&$792.421378$\\
+$.763$&$804.603158$&$21.910159$&$782.692998$&$787.824324$\\\bottomrule\end{tabular}}
+两行共用远尾上界 $40(7600/7^6+484/7600)$。第二次扣除后的余额距 $782.7$ 仅约 $0.007$，不能先把各行四舍五入到小数点后两位再求和。
+
+\para{第三项，如何排除区间中间的遗漏}
+固定 $r$ 后，考察 $Q(u)=a+bu+cu^2$。令 $u=(1-z)p+zq$，$0\le z\le1$，则
+\[
+ Q(u)=(1-z)^2Q(p)+2z(1-z)\left(a+b(p+q)/2+cpq\right)+z^2Q(q).
+\]
+三个系数非负便能覆盖整个角区间。只验两端可能漏掉内部的负值。径向分割也必须包含每个截断函数改变公式的位置。以第一张表首行为例，$R+C=.973266$，这给出第一组的右端点。这组内部另有 $.811266,.826734,.911266,.926734$ 四个切点，首个实际子段止于 $.811266$。对 $r<2D$，角上端为 $r/(2D)$，这仍是有理系数的仿射函数。清除 $r$ 的正幂之后即可用第七节的区间符号判据。
+\cert{省略 91 和 147 段的整数多项式展开。逐段输入、分割位置与相邻段的覆盖证明在两组 \file{Certificate} 里。无穷区间没有并入最后一个近场多项式，已用单独的点数界控制。}
+
+
+\art{b-bern}{左图函数为 $4(z-1/2)^2-0.2$，只看两端会判错。右图的三种权重非负且和为 1。检查三个控制系数便可控制整条曲线。}
+\para{由角变量过渡到半径变量}
+在两个相邻截断点之间，积分上端要么为零，要么是关于 $r$ 的一个二次式除以 $r$。若角区间端点随 $r$ 线性移动，上式中的 $p,q$ 也至多一次。三项系数在这段上都是有限次有理运算的结果。把每项乘共同正分母和足够大的 $r$ 的幂，得到三个单变量多项式。对每个角半区各做一次这个检查，便覆盖整条半径带。半径带的接缝处使用各段的闭包，积分端点缩到零时公式仍成立。
+
+\point{引理 3 的逻辑回顾}
+若 $a<.762$，非锚点必须严格提供超过 $792.8$ 的总量，探针给出的总量却至多为 $792.8$。于是 $a\ge.762$。现在若 $a<.763$，第二轮所需总量又严格超过 $787.9$，同样矛盾。这给出一个仍违反候选界的分离样品，与引理假设冲突。以后只需对分离样品做能量比较。
+
+
+
+\clearpage
+\section{角核的全局求和}
+本节至第六节的几何距离均已放缩到至少 $d$。使用 $P_\ell(1)=1$ 的 Legendre 多项式。选向量函数 $u_\ell(r)$，$0\le\ell\le19$，以及固定参考向量 $v$。置
+\begin{align*}
+ A(r)&=\sum_{\ell=0}^{19}\|u_\ell(r)\|^2+2\langle v,u_0(r)\rangle,\\
+ C(r,s,t)&=\sum_{\ell=0}^{19}
+ \langle u_\ell(r),u_\ell(s)\rangle P_\ell\left(\frac{r^2+s^2-t^2}{2rs}\right).
+\end{align*}
+固定中心 $x$，用 $y,z$ 表示其余各点。球谐加法公式把 $P_\ell$ 的矩阵表示成 Gram 矩阵。与 $u_\ell$ 作张量积即得相应二次型非负。零阶写成 $\|v+\sum_yu_0(r_{xy})\|^2$。展开并分离对角项得
+\begin{equation}\label{star}
+ -\sum_{y\ne x}A(r_{xy})\le\|v\|^2+
+ \sum_{\substack{y,z\ne x\\y\ne z}}C(r_{xy},r_{xz},r_{yz}).
+\end{equation}
+形式证明在 \file{Zonal} 中用二分量旋量的二项式展开得到所需正定性，不依赖外部球码表。
+
+
+
+\art{b-star}{左图从同一中心看两颗邻居。第三条边 $t$ 可以通过余弦定理恢复夹角。右图等长的三个单位向量相隔 $120^\circ$，它们的和恰好为零。}
+\para{为何需要第三条边}
+将 $y-x$ 和 $z-x$ 分别写成 $r e_y$ 和 $s e_z$，则 $t^2=\|r e_y-s e_z\|^2=r^2+s^2-2rs(e_y\cdot e_z)$。若 $r=s=1$，$t$ 从很小增至 2，夹角就从接近零增大至 $\pi$。只知道第一、二条边，不能区分近乎同向的邻居与分处两侧的邻居。正定角核首先保留这种区别，随后再借助三角形约束去掉角变量。
+
+\para{一个可以心算的特例}
+只保留 $\ell=1$，三条半径上的标量权都取 1，参考向量取零。若方向如图 \ref{fig:b-star} 右侧所示，每个不同方向的内积为 $-1/2$。对角线之和是 3，非对角线之和为 $6(-1/2)=-3$，恰好抵消。若把有序交叉项误写成三个无序项，就不能恢复 $\|\sum e_y\|^2$。
+\art{b-gram}{左图为 $P_0$ 至 $P_3$，各阶在 1 处取值 1。右图显示三个方向在一阶核下的 Gram 矩阵。矩阵正半定容许某些矩阵元为负。}
+
+\para{从 Legendre 核到向量平方和}
+\known{球谐加法公式（见文献 \cite{dlmf}）指出，对球面面积测度下的正交归一实球谐基 $Y_{\ell m}$，有
+$P_\ell(e\cdot f)=4\pi(2\ell+1)^{-1}\sum_{m=-\ell}^{\ell}Y_{\ell m}(e)Y_{\ell m}(f)$。只需其 Gram 矩阵结论。}
+设 $e_y=(y-x)/r_{xy}$。对每个阶数，把上式代入以 $u_\ell$ 内积为权的双重和，便得到
+\[
+ \frac{4\pi}{2\ell+1}\sum_{m=-\ell}^{\ell}
+     \left\|\sum_{y\ne x}Y_{\ell m}(e_y)u_\ell(r_{xy})\right\|^2\ge0 .
+\]
+例如 $\ell=1$ 时 $P_1(e_y\cdot e_z)=e_y\cdot e_z$，这就是三个笛卡尔分量各自的平方和。对 $\ell=0$，取 $Y_{00}=1/\sqrt{4\pi}$，把常向量 $v$ 加到平方内。所有 $y=z$ 项都用 $P_\ell(1)=1$。于是常数项是 $\|v\|^2$，单点项是 $A$，剩余项是 $C$，得到式 \eqref{star}。
+\cert{附包中的等价代数证明不需要指定球谐基。它取
+$P_n(t)=\sum_{k=0}^n\binom nk^2((t+1)/2)^k((t-1)/2)^{n-k}$。在 \file{Zonal.addition} 中将 $\binom{2n}{n} P_n(e\cdot f)$ 展开为 $\sum_{k=0}^{2n}\binom{2n}k z_k(e)\overline{z_k(f)}$。省略的复坐标乘法见 \file{Spin} 与 \file{Zonal.coord}，乘以实权再求和即成为模平方。}
+
+
+\para{逐项展开零阶}
+设 $w_y=u_0(r_{xy})$。写出平方可得
+\[
+\begin{aligned}
+ \left\|v+\sum_yw_y\right\|^2
+ &=\|v\|^2+\sum_y\bigl(2v\cdot w_y+\|w_y\|^2\bigr)
+      +\sum_{y\ne z}w_y\cdot w_z .
+\end{aligned}
+\]
+这里 $y,z$ 都避开中心 $x$。参考向量只改变常数和单边上的线性项，三边函数完全不变。因而换用四个参考向量时，无需把最昂贵的三边比较重复四次。在正阶的展开中，球谐基的每一个分量都可按相同的双重求和规则处理。把零阶和正阶叠加，式 \eqref{star} 即得。
+
+\reader{即使不熟悉张量积，也可以逐坐标验证。若 $u_\ell$ 有 $m$ 个分量，记球谐基函数为 $Y_j$。对每一对坐标 $(i,j)$ 展开 $\bigl(\sum_y u_{\ell,i}(r_{xy})Y_j(e_y)\bigr)^2$，然后先求和 $i$ 得到向量内积，再求和 $j$ 得到 Legendre 核。这里的三层求和都是有限和。}
+
+令 $U(r,s,t)$ 为首边对应的角度费用，对后两变量对称。若对一切边长至少为 $d$ 的真实三角形
+\begin{equation}\label{cycle}
+ C(r,s,t)+C(s,t,r)+C(t,r,s)
+ \le U(r,s,t)+U(s,t,r)+U(t,r,s)
+\end{equation}
+且有
+\begin{equation}\label{across}
+ \sum_{\substack{x,y,z\in X\\x\ne y,\ x\ne z,\ y\ne z}}U(r_{xy},r_{xz},r_{yz})\le\mathcal P_X(G),
+\end{equation}
+则把式 \eqref{star} 对所有中心相加可得
+\begin{equation}\label{fee}
+ 0\le\mathcal P_X(A+G)+N\|v\|^2.
+\end{equation}
+事实上每个无序三角形在有向三元组和中产生六项，三顶点轮换各出现两次。对于 $U$，按首边及其反向配对，利用后两变量对称性，也恰产生两倍循环和。下面分别证明式 \eqref{across} 与 \eqref{cycle}。
+
+
+
+\art{b-six}{三条边长度固定。左图按箭头起点着色，右图按所属无序边着色。每一种颜色都对应两个有序项。对称性分别发生在 $C$ 的前两变量和 $U$ 的后两变量。}
+
+\para{把一个三角形的六个标号写开}
+对无序三角形 $\{x,y,z\}$ 令 $r=r_{xy},s=r_{xz},t=r_{yz}$。固定 $x$ 为中心时，交换 $y,z$ 给出 $2C(r,s,t)$，因为 $C$ 的前两变量对称。其余两个中心同理。因此总计是三项循环和的两倍。对 $U$ 改为固定首边，$x,y$ 与 $y,x$ 两个方向给出 $U(r,s,t)+U(r,t,s)=2U(r,s,t)$。故式 \eqref{cycle} 在所有有向三元组求和后没有多出三或六的因子。这一点也是下一节要对测试圆作正反向平均的原因。
+
+
+\para{有向三元组汇总表}
+在下表中，$r,s,t$ 固定表示 $xy,xz,yz$ 的长度。第一列按中心排列，与首边配对的两行通常不相邻。
+\longtab{\begin{tabular}{@{}ccc@{}}\toprule
+标号&角核的变量次序&费用的变量次序\\\midrule
+$(x,y,z)$&$C(r,s,t)$&$U(r,s,t)$\\
+$(x,z,y)$&$C(s,r,t)$&$U(s,r,t)$\\
+$(y,x,z)$&$C(r,t,s)$&$U(r,t,s)$\\
+$(y,z,x)$&$C(t,r,s)$&$U(t,r,s)$\\
+$(z,x,y)$&$C(s,t,r)$&$U(s,t,r)$\\
+$(z,y,x)$&$C(t,s,r)$&$U(t,s,r)$\\\bottomrule\end{tabular}}
+将式 \eqref{star} 对所有中心相加，右边给出 $N\|v\|^2+\sum C$。依次应用两个独立的上界，
+\[
+ -\mathcal P_X(A)\le N\|v\|^2+\sum C
+ \le N\|v\|^2+\sum U\le N\|v\|^2+\mathcal P_X(G).
+\]
+第二个不等号是把每个无序三角形的六项聚在一起后得到的。第三个不等号要在所有测试边上的费用汇总以后才成立。这个顺序说明，只要第五节给出可承担的 $U$，第六节就可以专门在单个三角形上比较。
+
+\clearpage
+\section{测试圆与双相位补偿}
+\subsection{一条边上的观测量}
+令 $D=d^2/2$。对任意观察位置 $v$ 定义
+\[
+ W(v)=1-\sum_{x\in X}\left(1-\|v-x\|^2/D\right)_+ .
+\]
+由第三节的平方距离恒等式，$W(v)\ge0$。以有向边 $x,y$ 为轴，取圆心 $(1-\alpha)x+\alpha y$、半径 $\beta$、圆平面与轴垂直的测试圆。若第三点 $z$ 与两端的距离为 $s,t$，边长为 $r$，记
+\begin{align*}
+ \rho^2&=s^2-(r^2+s^2-t^2)^2/(4r^2),\\
+ h&=1-\big[(1-\alpha)s^2+\alpha t^2-\alpha(1-\alpha)r^2+\beta^2\big]/D,\\
+ k_0&=2\beta\rho/D,\qquad
+ P_{\alpha,\beta}(r,s,t)=\frac1{2\pi}\int_0^{2\pi}(h+k_0\cos\theta)_+\,\dd\theta .
+\end{align*}
+把 $v-z$ 分解到轴方向和垂直方向，再平移圆周角的原点，得第三点的平均占用量恰为 $P_{\alpha,\beta}$。两端点的贡献不随相位变化，扣除后可用容量为
+\[
+ C_{\alpha,\beta}(r)=1-
+ \left(1-\frac{\alpha^2r^2+\beta^2}{D}\right)_+-
+ \left(1-\frac{(1-\alpha)^2r^2+\beta^2}{D}\right)_+ .
+\]
+记 $\overline P$ 为交换 $s,t$ 前后的平均。选八条非负折线 $p_j$，自变量为边长平方，参数 $(100\alpha,100\beta)$ 依次为
+\[
+ (50,0),(30,0),(50,40),(50,80),(50,100),(30,50),(30,95),(10,150).
+\]
+折线的 79 个节点及整数值见 \file{price7/prices.json}，节点除以 $10^{10}$，值除以 $10^{24}$。采用
+\[
+ U(r,s,t)=10^{30}\sum_j p_j(r^2)\overline P_j(r,s,t).
+\]
+由 $W\ge0$ 可直接将每条边的第三点和控制在 $C_j$ 内。下面对六个正半径的圆再扣 $0.09$，并量化补偿。
+
+
+
+\art{b-circle}{左图保留轴和 $z$ 所在的平面，$p$ 是 $z$ 的垂足。右图从轴向观察，$z_\perp$ 表示 $z$ 相对轴的横向投影。图中蓝色斜边只给出横向距离，全距离还需加上轴向差的平方。}
+
+\why{若圆上每个位置都被附近粒子占满，可供第三点使用的容量就是 $C_j$。若能证明平均总有一部分容量闲置，就能把 $C_j$ 降低。难点在于，两个粒子的中点可能同时靠近观察位置。下文先允许这些短点对产生补偿，再估计每对粒子在所有测试圆上能被计算多少次。}
+\para{半径公式的推导}
+令 $e=(y-x)/r$。内积恒等式给出 $(z-x)\cdot e=(r^2+s^2-t^2)/(2r)$，于是勾股定理给出 $\rho^2$。令 $o=(1-\alpha)x+\alpha y$，则
+\[
+ \|z-o\|^2=(1-\alpha)s^2+\alpha t^2-\alpha(1-\alpha)r^2 .
+\]
+对圆上点 $v=o+\beta w$，其中 $w$ 是垂直于 $e$ 的单位向量，取相位使 $(z-o)\cdot w=\rho\cos\theta$。展开 $\|z-v\|^2$ 就得到 $h+k_0\cos\theta$。若三点共线，$\rho=0$，函数恒定，公式无需除以高度。两端点在轴上，故可直接用其到圆上任一点的距离。反转轴相当于 $\alpha$ 换成 $1-\alpha$，不会改变 $C_{\alpha,\beta}$。
+
+
+\art{b-occ}{左图固定 $\alpha,\beta$ 后只改变边长。右图取边长 1 的等边三角形和 $(\alpha,\beta)=(.5,.4)$。虚线在零以下的部分被截去，平均占用等于剩余面积除以 $2\pi$。}
+\para{一个测试圆的占用计算}
+取 $r=s=t=1$，$\alpha=1/2,\ \beta=2/5$。此时 $\rho=\sqrt3/2$，$D=.290322$。两端到圆周的距离平方都为 $.25+.16=.41>D$，所以 $C_{\alpha,\beta}=1$。对第三点，
+\[
+ h=1-\frac{.91}{.290322},\qquad
+ k_0=\frac{.4\sqrt3}{.290322}.
+\]
+波峰略高于零，只有相位接近零时才占用圆周。若 $\beta=0$，占用变成常数。特别是 $\alpha=1/2$ 时圆心就是边中点。若这条边恰长 $d$，每个端点贡献 $1/2$，其余容量为零。
+
+\para{圆周积分本身也有闭式}
+当 $k_0>0$ 且 $-k_0<h<k_0$ 时，置 $\phi_*=\arccos(-h/k_0)$。正部恰在 $[-\phi_*,\phi_*]$ 内为正，故
+\[
+ P_{\alpha,\beta}=\frac{h\phi_*+k_0\sin\phi_*}{\pi}.
+\]
+若 $h\le-k_0$ 则取 0，若 $h\ge k_0$ 则取 $h$。若 $k_0=0$ 直接取 $h_+$。第六节只需要下界，允许用任意固定弧段。这样便避免在每个三角形上精确计算反余弦。
+
+\para{从观察位置回到单边}
+对于固定的有向边 $x,y$，把圆周上的 $W$ 取平均，端点两项为常数。先扣除端点，再对其余点交换有限求和与积分，得到
+\[
+ \sum_{z\ne x,y}P_{\alpha,\beta}(r_{xy},r_{xz},r_{yz})
+      = C_{\alpha,\beta}(r_{xy})-\overline W.
+\]
+由于 $W\ge0$，右边至多为 $C_{\alpha,\beta}$。把方向反过来，左边交换 $s,t$，两端的贡献也互换，右边所用的 $C_{\alpha,\beta}$ 相同。两种朝向的算术平均就给出了前面定义的 $\overline P$。
+
+\subsection{双相位不等式}
+记 $q=0.18$，$R=0.162$，$R'=d/2=0.381$。对真实点对距离 $t$ 置
+\[
+ \sigma(t)=t^2/d^2-1,\quad a(t)=(q-\sigma(t))_+,\quad
+ c(t)=\tfrac23(q/2-\sigma(t))_+ .
+\]
+有 $0\le c\le a$。对每个无序点对 $\{u,w\}$ 记中点为 $m$，向 $v$ 分配
+\[
+ (a(t)-c(t)){\bf1}_{\|v-m\|\le R}
+      +c(t){\bf1}_{\|v-m\|\le R'},\qquad t=\|u-w\|.
+\]
+全体无序对的贡献记为 $F(v)$。
+
+
+\art{b-mid}{左图把三维的两个补偿球沿经过短点对的平面切开，取 $t=d$。在小球内同时得到 $a-c$ 和 $c$，总共为 $a$。外层球壳只得到 $c$。右图画出这三条随 $\sigma$ 变化的折线。}
+\para{先核对三种取值范围}
+当 $0\le\sigma<.09$ 时，$a=.18-\sigma$、$c=.06-2\sigma/3$，所以 $a-c=.12-\sigma/3>0$。当 $.09\le\sigma<.18$ 时，$c=0$，只剩小球贡献。再远则两项全为零。由此可知只有 $t<d\sqrt{1.18}$ 的短对会被计入。对同一个中点，两层补偿重叠时不会把 $c$ 重复计入。
+
+\checkthis{本节的 $D$ 是长度平方，$\sqrt D=d/\sqrt2$ 才是占用半径。$F(v)$ 是观察点收到的补偿，和第二节以两点距离为自变量的 $F_i(r)$ 用途不同。$v,v'$ 可以是任意两个满足弦长条件的观察位置。}
+
+\blk{引理 4}
+若 $\|v-v'\|^2=qd^2$，则
+\[
+ W(v)+F(v)+W(v')+F(v')\ge q .
+\]
+\proofstart
+设 $I$ 是严格落在 $v$ 的半径 $\sqrt D$ 内的实点，$k=|I|$。$k=0$ 时 $W=1$。$k>0$ 时，以 $\bar x$ 为质心，平方距离恒等式给出
+\[
+ W(v)=k\|v-\bar x\|^2/D+
+          \frac2k\sum_{\{u,w\}\subset I}\sigma(\|u-w\|).
+\]
+任意同时占用的一对都有 $\|v-m\|^2<D-t^2/4\le(R')^2$。若 $k=2$ 且 $W<q$，则 $\|v-m\|^2<qd^2/4\le R^2$，故该对给出 $a(t)\ge q-W$。若 $k\ge3$，则每对至少给出
+$c(t)\ge(2/k)(q/2-\sigma(t))$。相加得 $W+F\ge(k-1)q/2\ge q$。
+
+剩下两处都只有单点占用。令这两个点为 $x,x'$。当 $x=x'$ 时，两误差向量的差长为 $\|v-v'\|$。否则其差长至少为 $d-\|v-v'\|\ge\|v-v'\|$，因为 $q\le1/4$。两误差的平方和至少为差的平方的一半，除以 $D$ 得所需结论。\qedmark
+
+六个正半径均满足 $4\beta^2\ge qd^2$，故圆上可取该固定弦长。用圆周平移不变性平均引理 4，每个相位获得 $q/2=0.09$ 的扣减，补偿为 $F$ 的平均。零半径项只用 $W\ge0$。
+
+
+
+\art{b-single}{当两个位置各只有一个占用者，橙、蓝箭头分别表示误差向量。若占用者相同，误差之差等于观察位置之差。若不同，还可以利用占用者的分离度。}
+\para{把最后一种情况写成一个平方不等式}
+令 $e=v-x,\ e'=v'-x'$，$\delta=\|v-v'\|=\sqrt q\,d$。当 $x\ne x'$ 时，
+\[
+ \|e-e'\|=\|(v-v')-(x-x')\|\ge d-\delta\ge\delta .
+\]
+当 $x=x'$ 时，最右边同样成立，且为等号。平行四边形恒等式给出
+\[
+ 2(\|e\|^2+\|e'\|^2)=\|e-e'\|^2+\|e+e'\|^2\ge qd^2.
+\]
+由于只有一个点占用，$W(v)=\|e\|^2/D$，对另一点亦然。两者相加至少为 $qd^2/(2D)=q$。补偿非负，可以全部丢掉。这样就覆盖两个位置的占用数均为一的情形。
+
+\para{引理 4 中的计数细节}
+对 $k>0$，有
+\[
+ \sum_{x\in I}\|v-x\|^2
+ =k\|v-\bar x\|^2+\frac1k\sum_{\{u,w\}\subset I}\|u-w\|^2.
+\]
+以 $d^2(1+\sigma)$ 替换无序对的距离平方。常数部分除以 $kD$ 恰为 $k-1$，与 $W$ 中的 $1-k$ 抵消。对任意占用对，由
+$2\|v-m\|^2+t^2/2=\|v-u\|^2+\|v-w\|^2<2D$
+得到大球命中。$k=2$ 时 $W=4\|v-m\|^2/d^2+\sigma$，所以 $W<q$ 时小球命中并且 $W+a(t)\ge q$。$k\ge3$ 时有
+\[
+ \sum_{\{u,w\}\subset I}c(t)\ge
+ \frac{2}{k}\left[\binom{k}{2}\frac q2-\sum_{\{u,w\}\subset I}\sigma(t)\right].
+\]
+第一项是 $(k-1)q/2$，第二项由 $W$ 抵消。因而只要有一个位置的占用数不等于一，就能独自提供 $q$。这解释了为何最后只剩下两个位置各被一个点占用的情形。
+
+
+\para{为什么恰好选择这两个球半径}
+大球的半径平方为 $d^2/4$，由 $t\ge d$ 直接控制。小球的分界来自 $k=2$ 时的严格不等式，
+\[
+ \frac{qd^2}{4}=0.02612898 < 0.026244=R^2 .
+\]
+故两点同时占用且 $W<q$ 时，小球一定命中。对 $k\ge3$，按 $\binom{k}{2}$ 个不同点对分别累加中点贡献。即使若干中点重合，也仍然按不同的点对计数。此时只使用大球的 $c$ 已经足够。
+
+\art{b-phase}{左图在同一测试圆上放置两条等长弦，弦的两端同时转动。右图用 $H(\theta)=.09+.06\cos\theta$、$\psi=\pi$ 示意平移平均，实际占用函数无需具有余弦形状。}
+
+对固定正半径圆取弦所对的相位差 $\psi$。令 $H(\theta)=W(v_\theta)+F(v_\theta)$。上面的结果给出 $H(\theta)+H(\theta+\psi)\ge q$。在一整圈积分，两个积分相同，即 $\overline W\ge q/2-\overline F$。将 $W$ 的定义代回，扣去两端占用，第三点的平均占用总和至多为 $C_j-.09+\overline F$。零半径没有这样的弦，故其扣减必须为零。
+
+
+\para{圆周平均的一步换元}
+半径 $\beta$ 的圆上，弦长为 $2\beta\sin(\psi/2)$。令它等于 $\sqrt q\,d$ 即可选定相位差。将 $H$ 作 $2\pi$ 周期延拓后，
+\[
+ \int_0^{2\pi}H(\theta+\psi)\,\dd\theta
+ =\int_\psi^{2\pi}H(\theta)\,\dd\theta
+ +\int_0^\psi H(\theta)\,\dd\theta .
+\]
+补偿中出现闭球指示函数。它们是可测的有界函数，平移与有限求和仍可交换。因此 $2\overline H\ge q$，式中系数 $1/2$ 由两个相位的平均产生。后面把无序短点对改写为有向和时还会出现另一个 $1/2$，两者的来源不同。
+
+\subsection{把补偿重新分配到全部短点对}
+固定短点对的中点 $m$，半径 $h$ 取 $R$ 或 $R'$。若 $\beta\sin(\pi/n)>h$，圆上 $n$ 个等间距相位至多有一个落入闭球 $\overline B(m,h)$。因此其平均命中比例至多为 $1/n$，包括相切情形。两种半径可分别平均，圆上连续占用量的平均不变。取值为
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+$\beta$ & 0.40 & 0.80 & 1.00 & 0.50 & 0.95 & 1.50\\\midrule
+$n$ 对 $R$ & 7&15&19&9&18&29\\
+$n$ 对 $R'$ & 2&6&8&3&7&12\\\bottomrule
+\end{tabular}
+\end{center}
+用 $\pi$ 的有理下界及正弦 15 次 Taylor 下界可检查严格间隔，见 \file{Double/Numbers}。
+
+\art{b-stairs}{左图为半径 $.4$ 的圆上的七个等距相位。闭球半径 $.162$，其直径严格小于最短弦。右图用一条示意折线说明如何从右向左构造阶梯上界。每段的右端必须包括在覆盖中。}
+\para{十二个严格比较怎样复算}
+取 $x=3.14159265358979/n$，则 $0<x<\pi/n\le\pi/2$。正弦在此区间递增。对 $0\le x\le\pi/2$，正弦级数的项绝对值递减。截到第 15 次，以负项结束，所得为下界。直接比较
+\[
+ \beta\sum_{j=0}^{7}\frac{(-1)^j x^{2j+1}}{(2j+1)!}-h>0 .
+\]
+以有理数分别代入六列，小球的最小余量大于 $0.000178$，大球的最小余量大于 $0.00168$。相位落在闭球边界上也算命中，故这里特意验证严格大于。若只得到等号，两个相邻相位可能同时落在一条直径的两端。
+
+
+从折线最右端向左扫描，记录每次后缀最大值增加的量 $\delta$ 及该段右端边长 $L_0$。于是
+$p_j(r^2)\le\sum\delta{\bf1}_{r\le L_0}$。若有命中，首端点距 $m$ 不超过 $h+\sqrt{\beta^2+\alpha^2 L_0^2}$，而次端距首端至多 $L_0$。分别以半径 $d/2$ 的开球计数。把无序真实短对的费用写成有向点对和，系数需除以二。故每段给出的系数上界是
+\[
+ \frac{\delta}{2n}\left(1+\frac2d\big(h+\sqrt{\beta^2+\alpha^2L_0^2}\big)\right)^3
+                     (1+2L_0/d)^3 .
+\]
+这个计数即使保留首端和次端的多余选择也是上界。对正反向作平均不再增加系数。两个半径对应的总系数经有理向上取整分别至多 $3.777415$ 和 $16.422469$。下文用 $3.8$ 和 $16.5$。证明见 \file{Double/Stair}、\file{Double/Count}、\file{Double/Permit}、\file{Double/Across} 及 \file{Price8/Accounts}。
+
+令 $\gamma_j=0.09$ 当 $\beta_j>0$，否则为零。合并上界可取
+\begin{equation}\label{edge}
+ \frac{G(t)}{10^{30}}=\sum_j p_j(t^2)(C_j(t)-\gamma_j)
+ +3.8(1.18-t^2/d^2)_+
+ +\tfrac{127}{15}(1.09-t^2/d^2)_+ .
+\end{equation}
+事实上后两项正是 $3.8(a-c)+16.5c$。将补偿先按中点求和，再按测试边求和，得到式 \eqref{across}。此处只能对全部有向边的总和作出结论，不能将短对补偿逐边强加给产生它的测试边。
+
+
+
+\art{b-count}{左图按测试边选圆，再检查短对中点。右图固定中点，先在绿色虚线球内找 $x$，再在蓝色虚线球内找 $y$。$\ell=(\beta^2+\alpha^2L_0^2)^{1/2}$。示意图为投影，虚线只说明两个计数球的中心。}
+\para{一个折线台阶怎样出现}
+设节点依次为 $\xi_0<\cdots<\xi_m$，节点值为 $p_i\ge0$，最后一项为零。记 $M_i=\max_{j\ge i}p_j$，$\delta_i=M_i-M_{i+1}$。在 $[\xi_i,\xi_{i+1}]$ 上，折线不超过 $M_i$，而
+\[
+ M_i=\sum_{j=i}^{m-1}\delta_j,\qquad
+ p(r^2)\le\sum_{j=0}^{m-1}\delta_j{\bf1}_{r\le\sqrt{\xi_{j+1}}}.
+\]
+第二式中的指标条件取闭端点。某些端点可能多收一个台阶，只会提高右侧。在图 \ref{fig:b-stairs} 的示例中，节点值依次为 $.13,.77,.10,.46,.29,0$。向左扫描时高度依次增加 $.29,.17,0,.31,0$，这正好给出三段不同的正高度。
+
+\para{计数球为什么可以相乘}
+若 $v$ 命中以 $m$ 为中心的球，由垂直关系有
+\[
+ \|x-m\|\le h+\|x-v\|=h+\sqrt{\alpha^2r^2+\beta^2}
+ \le h+\sqrt{\alpha^2L_0^2+\beta^2}.
+\]
+所以首端有至多 $N_1$ 种可能。对每一个已经选定的 $x$，再利用 $\|y-x\|\le L_0$，给出统一的 $N_2$。这里无需假设两次选择独立，条件上界相同就能相乘。
+
+\para{一次重排的完整写法}
+固定正半径的一种测试圆。记 $M_{xy}(m,h)$ 为它落在 $\overline B(m,h)$ 内的相位比例，$b_h(t)$ 在两种半径下分别为 $a(t)-c(t)$ 和 $c(t)$。扣除 $10^{30}$ 的公因子后，补偿总和的一个方向是
+\[
+ \sum_{x\ne y}p_j(r_{xy}^2)
+       \sum_{\{u,w\}\subset X}b_h(r_{uw})M_{xy}(m_{uw},h).
+\]
+都是有限和，故可先选 $\{u,w\}$，再合计所有测试边 $x,y$。若将 $p_j$ 的一阶台阶写成 $\delta{\bf1}_{r_{xy}\le L_0}$，则内层总权至多为 $\delta N_1N_2/n$，其中 $N_1,N_2$ 是前述两个球计数上界。因为
+\[
+ \sum_{\{u,w\}\subset X} b_h(r_{uw})=\tfrac12\mathcal P_X(b_h),
+\]
+才得到分母 $2n$。对所有有向测试边求和时，反向项仅交换 $x,y$，正反平均后的总和等于任取一个方向的总和。这里没有第二个二分之一。
+\skipcalc{以 $\beta=.40$、小球 $h=.162$ 为例，取 $n=7$，$ .40\sin(\pi/7)>.1735>.162$。从任意起始相位出发，七个点间最短弦长大于 $2h$，同一球至多命中一次。对起始相位积分，七个相位各有相同命中概率，故概率至多 $1/7$。其余十一项使用相同论证。}
+\cert{对应的正弦下界在 \file{Double/Numbers.sepTest} 中清分母检查。阶梯上包由 \file{Double/Stair.envelopes_sound} 覆盖每个折线区间。略去的是各阶梯的权重和半径逐项求和。最后 $(16.5-3.8)\cdot 2/3=127/15$，这给出式 \eqref{edge} 的最后一个系数。}
+
+
+\para{按圆的类型复算}
+下表从 79 个折线节点重新生成每种正半径测试圆的台阶。数值列为对应半径的上界近似值，已包含 $1/(2n)$。求和与最后向上放宽均以有理算术完成。
+\longtab{\begin{tabular}{@{}rrcrr@{}}\toprule
+$\alpha$&$\beta$&正台阶数&$R$ 项&$R'$ 项\\\midrule
+$.50$&$.40$&3&1.19018236&6.33692861\\
+$.50$&$.80$&4&0.71518248&2.59430426\\
+$.50$&$1.00$&5&0.42855308&1.45242497\\
+$.30$&$.50$&7&0.70172421&3.36487737\\
+$.30$&$.95$&5&0.50178336&1.88707145\\
+$.10$&$1.50$&3&0.23994218&0.78668389\\\midrule
+\multicolumn{3}{l}{向上放宽至}&3.8&16.5\\\bottomrule\end{tabular}}
+\reader{脚本 \file{stability_check.py} 中的 \file{staircase} 以整数平方根构造上界。令 $M=10^{14}$，对 $x\ge0$ 取 $(1+\lfloor\sqrt{\lfloor M^2x\rfloor}\rfloor)/M$。因为平方根内取整不改变外层整数平方根，这一定大于 $\sqrt x$。分别代入两个球的计数式，得到的总上界小于 $3.777368$ 和 $16.422291$。这组复算只检查原证明留出的余量，式 \eqref{edge} 仍沿用原系数。}
+\why{第六节比较的是三角形上的 $C$ 与 $U$。本节的双相位估计只改变将全体 $U$ 压到有向边和时的上界 $G$。这种分工使局部几何比较和短点对计数能够分开检查。}
+
+
+\clearpage
+\section{三角形上的有限多项式证明}
+\subsection{角向插值}
+用 $r$ 的千倍数选择节点区间。节点为
+\[
+\begin{gathered}
+762,825,868,909,942,972,994,1010,1038,1085,1145,1220,1295,\\
+1355,1380,1405,1430,1480,1550,1635,1710,1760,1830,1950,2075 .
+\end{gathered}
+\]
+对区间 $[e_i,e_{i+1})$，令 $x=(1000r)^2$、
+$\lambda=(x-e_i^2)/(e_{i+1}^2-e_i^2)$。矩阵数据按整数向量 $b_{\ell,i}$ 及曲率向量 $c_{\ell,i}$ 给出，定义
+\[
+ u_\ell(r)=(1000r)^{\ell\bmod2}
+ \left[(1-\lambda)b_{\ell,i}+\lambda b_{\ell,i+1}
+                  +\lambda(1-\lambda)c_{\ell,i}\right].
+\]
+在 $r\ge2.075$ 处置零。实际整数向量来自 \file{price7/angular.json}。参考向量 $v$ 只进入 $A$ 与 $c_i$，可在四个尺度各选一份。证明只需整数内积，无须证明最初用于寻找这些向量的优化过程正确。
+
+
+\art{b-interp}{左图中前两项控制端点，第三项在两端为零。右图示范两个端点值 1 和 3、曲率系数 3 的情形。横坐标是平方距离在当前区间的归一化坐标。}
+\para{一个原始数据分量}
+在第二阶 $\ell=2$ 的第一段，取向量的第一个分量。两个节点分别为 $762,825$。从 \file{angular.json} 读出的两个端值与曲率系数依次为
+\[
+ B_0=1575044776506370,\qquad B_1=788090769872142,\qquad C_0=140201948 .
+\]
+在 $x=(762^2+825^2)/2$ 时，$\lambda=1/2$，这一分量恰为
+\[
+ \tfrac12(B_0+B_1)+\tfrac14 C_0=1181567808239743.
+\]
+这是偶阶，不需另乘半径。若是奇阶，应在求得括号中的值后再乘 $1000r$。数据里每阶有 49 行向量，前 25 行是节点，后 24 行是曲率。每行有 25 个分量。将两端值和曲率按同一位置配对，是从原始数组复算的第一步。
+\para{为什么先保留向量}
+对每个 $\ell$，角核需要同一族向量在两条臂上的内积。若只给出近似内积矩阵，矩阵元素取整后可能失去正半定性。这里用整数向量的真实内积定义核，故无论系数多大，第四节的平方和恒成立。读取整数后还要检验三角形不等式，这一步需要利用参数的具体取值。
+
+\blk{引理 5（角度证书）}
+上述角核和费用 $U$ 对所有边长至少为 $d$ 的三角形满足式 \eqref{cycle}。
+
+\proofstart
+不妨设 $r\le s\le t$。设 $x,y,z$ 为三边乘千后的平方，$T=x+y-z$。把 Legendre 多项式按偶次与奇次分开，用奇阶插值的两个半径消去余弦中的平方根。令 $\ell_{\max}=2m+1=19$，即 $m=9$。按幂收集常数后有
+\[
+ 2^{2\ell_{\max}}(xy)^m C(r,s,t)=
+  \sum_{j=0}^m(A_{2j}+T A_{2j+1})T^{2j}(xy)^{m-j}.
+\]
+$A_j$ 是两条边局部参数的双二次多项式，由两组各三个基函数产生九个内积。见 \file{Q/Shape}、\file{Q/Transform}、\file{Q/Arm}、\file{C7/Gram}。再乘 $z^m$ 后，各中心使用相同的正分母。
+
+
+\para{把九个内积的位置列清}
+记 $B(\lambda)=(1-\lambda,\lambda,\lambda(1-\lambda))$，把某一阶在第 $i$ 段的三个行向量写成矩阵 $W_i$。除去奇阶的半径因子，两臂的内积就等于
+\[
+  B(\lambda_i)\,(W_iW_j^{\top})\,B(\lambda_j)^{\top}.
+\]
+中间矩阵有三行三列，左上角为两个左端向量的内积，右下角为两曲率向量的内积。乘以余弦多项式后，每一项都可以按 $T$ 的次数归类。两臂即使处于同一插值段，也应保留各自的局部坐标。这样得到的 $A_j$ 与第四节单边函数 $A(r)$ 是两个不同的量。
+
+设前两段整数端点之和为 $p,q$。由三角形不等式，
+\[
+ f=(p+q)(qx+py)-pqz=(q\sqrt x-p\sqrt y)^2
+           +pq\left((\sqrt x+\sqrt y)^2-z\right)\ge0 .
+\]
+若第三边在支撑外，另两条在支撑内，只有这两条构成的角项非零。置 $R_0=2075$，以
+$z=R_0^2+w f(x,y,R_0^2)/(pq)$、$0\le w\le1$
+覆盖第三边。若差为零，取 $w=0$。若第二边也达支撑端，则所有角项为零，由 $U\ge0$ 即得。三边都在支撑内时，按三个区间分别处理。排序后含重复的三段共有 $\binom{26}{3}=2600$ 种，外侧情形另有 $\binom{25}{2}=300$ 种。
+
+为给 $U$ 作可验证的下界，对 $0\le\phi\le\pi$ 仅在 $[-\phi,\phi]$ 内用未截断的余弦波作下界，外部用零，得
+\[
+ P_{\alpha,\beta}\ge (\phi/\pi)h+(\sin\phi/\pi)k_0 .
+\]
+角参数按 $\phi/\pi=j/2^{20}$ 输入，正弦按对称性归约后以有理下界代替。高度 $\rho$ 的下界由 $\rho^2=s^2-(r^2+s^2-t^2)^2/(4r^2)$ 清分母验证。两个方向分别使用支撑直线，折线及乘积在盒上由 Bernstein 系数比较。输入可选择放弃某项，只用非负性。见 \file{Edge/Height}、\file{Edge/Arc}、\file{Edge/Charges} 和 \file{Edge/Plan}。
+
+最后说明闭盒检验。局部区间 $[j/n,(j+1)/n]$ 代入
+$u=(j+(j+1)T')/[n(1+T')]$，$T'\ge0$，清正分母。对待证多项式 $g$ 可直接检验系数非负，或给出非负乘子 $\alpha_0$ 检验 $g-\alpha_0 f$ 非负。整个盒只有在证出不可行时才可丢弃。有限端点由连续性补足。每次递归二分覆盖整个父盒。
+
+为核验大型整数多项式，将单项式 $X^iY^jZ^k$ 放在第 $i+w(j+wk)$ 位，取进位基数 $2^{b+1}$。同时跟踪前两变量次数小于 $w$ 及系数绝对值和小于 $2^b$。若存在负系数，最先出现负号的数位会在保留位产生借位痕迹，或使总编码为负。由编码非负及全部保留位清零可推出各系数非负。对应 \file{Pack}、\file{Bits}、\file{Digits} 和 \file{Pos}。
+
+\file{C7/Complete} 以 141 份分区证明、51 份汇合证明覆盖 2900 个初始盒，生成器记录 8937 个叶盒。实数语义由 \file{Q/Panel} 与 \file{Q/Approved} 给出。角度比较使用预算的三角侧项，双相位只改变总费用，\file{Double/Transport} 在侧项相同的条件下传递证书。由排序对称性恢复全部标号，得式 \eqref{cycle}。\qedmark
+
+
+
+
+\art{b-domain}{左图固定 $r=1$ 并按 $r\le s\le t$ 排序，蓝色域同时满足 $s\ge1$ 与 $s\le t\le1+s$。右图固定 $x=1$，在 $p=q$ 的特例中，橙色虚线是代数上界，绿色实线是真实上界。此图使用未乘千的长度。}
+\para{支撑端之外为何仍需一组盒子}
+一条边很长时，以其任意端点为中心都会遇到一条零向量臂，但长边的对角顶点仍可能有两条短臂。例如 $r=s=1.2,\ t=2.2$ 满足三角形不等式，且 $2.2>2.075$。与 $t$ 相邻的两项为零，$C(1.2,1.2,2.2)$ 还须控制。把所有含长边的三角形一次略去，会漏掉这一项。
+
+\para{外侧区域怎样被参数 $w$ 覆盖}
+在固定 $x,y$ 下，$f(x,y,z)$ 关于 $z$ 的斜率为 $-pq<0$。记 $z_0=2075^2$。若真实三角形满足 $z\ge z_0$，则
+\[
+ 0\le pq(z-z_0)=f(x,y,z_0)-f(x,y,z)\le f(x,y,z_0).
+\]
+若最右端为零，只可能 $z=z_0$。否则取 $w=pq(z-z_0)/f(x,y,z_0)$，便有 $w\in[0,1]$。这证明参数盒覆盖所需全部真实三角形。替代条件可能还覆盖一些不可行三元组，验证更大的区域仍足够。
+
+\para{等号端点如何处理}
+原始插值的每一段约定为左闭右开。在一个节点处，左右的曲率项都消失，共同的端值相同。支撑的最右端按零向量处理，要区分从内侧逼近的值和端点的定义值。内侧的多项式比较延至闭盒可以控制内侧极限，端点本身归入外侧情形。若第二条边也已离开支撑，三项 $C$ 消失，$U\ge0$ 足够。
+
+\subsection{展开角度证书的代数与覆盖}
+\para{为何奇数阶没有根号}
+以 $\ell=1$ 为例，有 $P_1(\cos\theta)=T/(2\sqrt{xy})$。两臂的插值各带一个平方根，相乘恰好约掉 $\sqrt{xy}$，留下 $T/2$。当 $\ell=2$ 时
+\[
+ P_2(\cos\theta)=\frac{3T^2}{8xy}-\frac12 .
+\]
+乘一次 $xy$ 即可清分母。一般地，$P_\ell$ 只含与 $\ell$ 奇偶性相同的幂次，这是由 $P_\ell(-u)=(-1)^\ell P_\ell(u)$ 得到的。对 $\ell\le19$，奇次项约去一对根号后，$(xy)$ 的最高分母次数为九。由第四节的二项式表达式，代入余弦最多再带来 $2^{2\ell}$。因此正文选用的公共分母同时适用所有阶数。轮换三个中心时再补上第三边的九次幂，便可在同一个坐标盒上相加。
+
+
+\art{b-arc}{左图把余弦波的正部积分限制到一段对称弧，保留部分的积分给出下界。右图为 $x=y=1$ 时的高度平方，弦位于凹函数下方，切线是上界。}
+\para{从固定弧获得线性下界}
+对任意 $g(\theta)=h+k_0\cos\theta$，即使 $g$ 在选定的弧内变号，也有
+\[
+ 2\pi P_{\alpha,\beta}
+ =\int_{-\pi}^{\pi} g_+(\theta)\,\dd\theta
+ \ge \int_{-\phi}^{\phi}g(\theta)\,\dd\theta=2\phi h+2 k_0\sin\phi .
+\]
+第一步先在弧外丢掉非负量，弧内再用 $g_+\ge g$。这使得选弧只影响估计的精度。若右侧为负，还可以随时改用零。取 $\phi=\pi/2$ 得特别简单的 $h/2+k_0/\pi$。在整个盒上固定一条弧，就把涉及截断和积分的函数下界化为 $h$、$k_0$ 的线性组合。
+
+\para{一个有理正弦下界的构造}
+将 $\phi/\pi$ 对称到 $a\in[0,1/2]$，使 $\sin\phi=\sin(a\pi)$。若 $0<l<\pi<u$ 为有理界，则 $al\le a\pi\le\pi/2$。以 $al$ 的正弦交错级数取一个以负项结束的下和 $s_-$。这样有
+\[
+ 0\le \frac{\max(0,s_-)}{u}\le\frac{\sin\phi}{\pi}.
+\]
+先以实际非负高度乘该系数，再以已证下界替换高度，即使所用高度下界为负，比较方向依旧正确。这里给出一种可手算的构造，正式核验中采用的有理参数见弧段证书。
+
+\para{如何在闭盒上给高度作下界}
+把本段变量恢复为未乘千的平方距离 $x,y,z$。令
+\[
+ H(x,y,z)=y-\frac{(x+y-z)^2}{4x}.
+\]
+这就是第三点到轴的高度平方。对任意实数 $w$ 有
+\[
+ y-\frac w2(x+y-z)+\frac{w^2x}{4}-H(x,y,z)
+    =\frac{(wx-x-y+z)^2}{4x}\ge0 .
+\]
+对 $w$ 取下确界给出 $H$，故 $H$ 是一族仿射函数的下确界，因而是凹函数。设一组权重 $\lambda_i\ge0$ 且总和为一，$X_i=(x_i,y_i,z_i)$。若逐项有 $r_i^2\le H(X_i)$，则
+\[
+ \left(\sum_i\lambda_i r_i\right)^2\le\sum_i\lambda_i r_i^2
+ \le\sum_i\lambda_i H(X_i)\le H\left(\sum_i\lambda_i X_i\right).
+\]
+由此把有限个有理高度下界推广到其凸组合。若有的控制点并非可行三角形，可以用有符号版本。取 $T_0>0$，使 $y_i\le T_0^2$、$r_i T_0\le H(X_i)$。在真实三角形处 $0\le H\le T_0^2$，所以仍有
+$\sum_i\lambda_i r_i\le H/T_0\le\sqrt H$。这不要求每个控制点上的 $H$ 都为正。
+\cert{两种比较分别为 \file{Edge/Height.root_val} 和 \file{signed_val}。将高度下界代入弧积分时，因 $\beta\ge0$、$\sin\phi\ge0$，比较方向保持不变。若所选高度为负，可先用 $\rho\ge0$ 改进，或在正弦替换前直接用非负的真实高度作比较。}
+
+
+\casework{在未放大坐标中取 $x=y=1$，有 $H(1,1,z)=z-z^2/4$。端点 $z=1,3$ 上的值都为 $3/4$，故整段上 $\rho\ge\sqrt3/2$，也可用有理数 $.866$ 作统一下界。若延伸到 $z=4$，则高度可降至零。此时若仍沿用 $.866$ 就错误地排除了共线三角形。}
+\para{有符号下界的一个边界算例}
+仍令 $x=y=1$，把 $z$ 区间放宽为 $[3,5]$。右端 $H(1,1,5)=-5/4$，那里并无真实三角形。取 $T_0=1$，左右控制值分别用 $3/4,-5/4$。它们的仿射插值为 $15/4-z$。真实可行的部分是 $[3,4]$，在这段上
+\[
+ 15/4-z\le H(1,1,z)\le\sqrt{H(1,1,z)}.
+\]
+允许一个控制值带负号，便可以在跨越可行边界的区间上给出合法下界。
+
+\para{为什么只检验 2900 类初始区域}
+24 个插值区间若无排序需要 $24^3$ 种有序选择。排序后的区间号满足 $i\le j\le k$，等价于从 26 个位置选出三个不同位置 $i,j+1,k+2$。若仅第三条边越出支撑，两条短边用同一计数得 300 种。在边长已经排序且非负时，三角形不等式只要求第三条边不超过前两条之和。主证明采用的 $f\ge0$ 给出稍宽的上限，故包含所有真实三角形。对比时允许多验证一些点。若连第二条边也在支撑外，每个中心都至少有一条零向量臂，便无需再检验。
+
+
+\art{b-boxes}{示意二维切片中的可行半平面。若整个闭盒都满足 $f<0$ 才能据此排除。切线穿过的盒子仍要验证或继续分割。正式计算使用三维参数盒。}
+\para{为什么可以减去非负乘子}
+设要证明 $g\ge0$，真实点满足 $f\ge0$。若在整个盒上已证 $g-\alpha_0 f\ge0$，且 $\alpha_0\ge0$，则对每个真实点都有 $g\ge\alpha_0 f\ge0$。例如取 $f=1-u-v$、$g=1-u-v+u^2$，在单位正方形上 $g$ 可能为负，但在 $u+v\le1$ 的三角域上减去一倍 $f$ 就只剩 $u^2$。若颠倒减号，则不能从盒上比较推出同一结论。
+
+\para{从叶盒回到根盒}
+沿一个坐标把 $[j/n,(j+1)/n]$ 分解为
+\[
+ [2j/(2n),(2j+1)/(2n)]\ \cup\
+ [(2j+1)/(2n),(2j+2)/(2n)] .
+\]
+二者共有中点，且不留空隙。每个合法叶盒证出待证式或排除全部真实点。按树深逆向归纳，两个子盒都合法时父盒合法。只在最深处抽查若干叶子不能完成这个归纳。
+
+\longtab{\begin{tabular}{@{}lrr@{}}\toprule
+排序后的区域&初始盒数&最终叶盒数\\\midrule
+三边全在支撑内&2600&6314\\
+仅最大边在支撑外&300&2623\\\midrule
+合计&2900&8937\\\bottomrule\end{tabular}}
+有 2320 个初始盒不必再切。最长路径含 30 次二分。随文的复算脚本直接遍历 \file{price7/subdivision.json} 的区域键和子树，核对无遗漏的初始区域和上表计数。表只说明实际需要处理哪些区域。实数不等式及其覆盖归纳由上述分区证明承担。
+
+\para{如何读整数系数检验}
+设 $b>0$，$B=2^{b+1}$。编码一个有符号多项式时先把三元次数映到互不重叠的下标，随后求 $\sum_j c_jB^j$。若每项满足 $|c_j|<B/2$ 而 $c_i$ 是第一个负系数，则所有低位都是非负且小于 $B/2$。第 $i$ 位的标准余数必为 $B+c_i>B/2$，其最高位是一。高次项都是 $B^{i+1}$ 的倍数，不会改变这一事实。检验编码非负、次数界成立且所有保留位为零便能排除负系数。
+\skipcalc{例如 $B=16$、系数为 $(3,-2,1)$ 时，编码 $3-32+256=227$ 虽为正，其十六进制为 $\mathrm{E3}$，第二位的最高位正好暴露负系数。故单看编码的符号绝不充分。}
+\cert{实际运算还要验证每步乘法不会让次数跨过下一个变量的起点。对应 \file{Pack}、\file{Digits} 等模块。省略的是各个子盒的切分深度、乘子及检查后的整数串。它们保存在角度数据和对应 Lean 分区证明中。}
+
+
+\art{b-digits}{左图固定 $k=1,w=4$，横向为 $i$、纵向为 $j$，指数 $i+4(j+4k)$ 按行递增。右图中红色高位显露负系数造成的借位。}
+\para{为什么还需要次数界}
+如果允许第一变量的次数达到 $w$，那么 $X^w$ 和 $Y$ 会落在同一位置，编码不再能逐项辨别符号。例如 $Y-X^w$ 的编码为零，但它有一个负系数。为此每次多项式相乘之前都须核对相乘后的次数上界。系数大小则可用绝对值和估计。若两组系数为 $a_i,b_j$，乘积的系数满足
+\[
+  \sum_k\left|\sum_{i+j=k}a_i b_j\right|\le
+  \left(\sum_i|a_i|\right)\left(\sum_j|b_j|\right).
+\]
+这两个检查分别防止指数相撞和数位溢出。连同编码的保留位检查，才可以由大整数运算恢复多元多项式每个系数的符号。
+
+\point{本节送回第四节的结果}
+给定任意一个真实三角形，先排序，再定位插值段和参数盒，最后落到某个有证明的叶盒。利用核与费用各自的对称性，恢复到原来的三个标号，得到式 \eqref{cycle}。至此第三点只出现在这一步的证明中。以后用于合并的函数 $A+G$ 只含一条边的长度。
+
+
+\para{一组具体边长怎样定位}
+取排序后的 $r=1,\ s=1.1,\ t=1.5$。先验三角形不等式 $1.5\le1+1.1$ 成立。三条边乘千后依次位于 $[994,1010)$、$[1085,1145)$、$[1480,1550)$，按从零开始的编号得到 $(6,9,17)$。第一坐标为
+\[
+ \lambda_r=\frac{1000^2-994^2}{1010^2-994^2}
+      =\frac{11964}{32064}.
+\]
+另两坐标同法得到。若某层沿第一坐标二分，则 $\lambda_r<1/2$ 说明它进入左子盒。在子盒内重新归一化的参数是 $2\lambda_r$。若落在右子盒，则应用 $2\lambda_r-1$。在中点上可以选任意一侧，两侧的闭覆盖都有效。这个定位只说明给定三角形怎样被已有证明覆盖，与重新计算该叶盒的每一个系数是不同的工作。
+
+\clearpage
+\section{四个尺度的径向比较与定理 1 的证明}
+\subsection{正定核}
+以下恢复物理长度。令 $s=3.6$，取 \file{Price9/Kernel} 中按次数递增排列的 86 个整数 $p_0,\ldots,p_{85}$，记 $P(t)=\sum_{j=0}^{85}p_jt^j$。这里 $p_j$ 是谱系数，与第五节的折线无关。设
+\[
+ K(u)=\int_0^\infty t e^{-t}P(t)\sinc(ut)\,\dd t,\qquad
+ \sinc(v)=\begin{cases}\sin(v)/v,&v\ne0,\\1,&v=0.\end{cases}
+\]
+谱表把 $[0,\infty)$ 分为 27 个有界段和末射线。在每段上按下述符号判据检查 $P\ge0$。设 $\omega$ 在单位球面上均匀分布，则用极轴方向积分得
+\[
+ {\mathbb E}_\omega \exp(\mathrm i\,t\langle\omega,x-y\rangle/s)
+       =\sinc(tr_{xy}/s).
+\]
+左右两边对 $x,y$ 求和，左边成为
+$\mathbb E_\omega|\sum_x\exp(\mathrm i\,t\langle\omega,x\rangle/s)|^2$。乘非负权积分即得式 \eqref{pd}。有限和与积分可交换，因为 $t e^{-t}|P(t)|$ 可积。
+
+
+\art{sinc}{均匀球面方向在任意固定轴上的投影在 $[-1,1]$ 上均匀。右图给出积分后的函数。单个距离上的取值可以为负，所有有向对连同自项的总和仍非负。}
+\para{先把球面积分降为一维}
+若 $x\ne y$，以 $x-y$ 所在的直线为极轴。写 $u=tr_{xy}/s$。由于球面带的概率为 $\dd z/2$，指数函数的虚部是奇函数，
+\[
+ \frac12\int_{-1}^1 e^{\ii u z}\,\dd z
+   =\int_0^1\cos(uz)\,\dd z=\frac{\sin u}{u}\quad(u\ne0).
+\]
+当 $u=0$ 原积分等于 1。特别地，自项无须通过取极限定义。这与第三节的球面探针使用同一个归一化，区别在于这里不再限制观察角域。
+
+\para{先求和、再积分}
+对于固定的 $t,\omega$，取 $z_x=e^{\ii t\langle\omega,x\rangle/s}$。有
+\[
+ \sum_{x,y}z_x\overline{z_y}
+ =\left(\sum_x z_x\right)\overline{\left(\sum_y z_y\right)}
+ =\left|\sum_x z_x\right|^2.
+\]
+若在此时删去 $x=y$ 的项，就要从最后的平方减去 $N$。这正是合并原理中出现 $NK(0)$ 的原因。先按方向、再按非负谱权积分不会改变非负性。交换积分时可用绝对值上界 $N^2te^{-t}|P(t)|$，其积分有限。
+\art{b-wave}{左图把三个单位复数首尾相接，虚线为合向量。右图取两点样品，灰线为指定方向的一个相位和平方，蓝线为方向平均。它们均在零以上或等于零。}
+
+由分部积分，$\int_0^\infty t^je^{-(1-\mathrm i u)t}\,\dd t=j!/(1-\mathrm i u)^{j+1}$。对 $u>0$，遂有
+\[
+ K(0)=\sum_{j=0}^{85}p_j(j+1)!,\qquad
+ K(u)=\frac1u\operatorname{Im}\sum_{j=0}^{85}
+       \frac{p_j j!}{(1-\mathrm i u)^{j+1}}=\frac{N_0(u^2)}{D_0(u^2)} .
+\]
+最后一步以共轭式通分。虚部分子只含 $u$ 的奇次幂，除以 $u$ 后为 $u^2$ 的整系数多项式，分母为 $1+u^2$ 的幂。核的积分、正定性和通分分别见 \file{Laplace}、\file{Sphere}、\file{IntegralKernel} 与 \file{Axis}。
+
+
+\para{积分变成有理函数的全部系数}
+令 $I_j=\int_0^\infty t^je^{-(1-\ii u)t}\,\dd t$。因为指数模长为 $e^{-t}$，无穷远的边界项为零。先求出 $I_0=(1-\ii u)^{-1}$，再由分部积分得 $I_j=jI_{j-1}/(1-\ii u)$。从而第 $j$ 个单项的贡献为 $p_j\operatorname{Im}(I_j)/u$。展开共轭幂，
+\[
+ \frac{\operatorname{Im}(1+\ii u)^{j+1}}{u}
+ =\sum_{k=0}^{\lfloor j/2\rfloor}(-1)^k\binom{j+1}{2k+1}x^k,
+ \qquad x=u^2 .
+\]
+由此可选下面这组完全显式的分母和分子，
+\[
+\begin{aligned}
+ D_0(x)&=(1+x)^{86},\\
+ N_0(x)&=\sum_{j=0}^{85}p_jj!(1+x)^{85-j}
+ \sum_{k=0}^{\lfloor j/2\rfloor}(-1)^k\binom{j+1}{2k+1}x^k.
+\end{aligned}
+\]
+所有系数都是整数。代入零点时内层只余 $j+1$，恰好得到 $N_0(0)=\sum_jp_j(j+1)!=K(0)$。这一检查能够发现把 $te^{-t}$ 中额外的 $t$ 漏掉的错误。
+\casework{若暂取 $P(t)=t^2$，则 $K(u)=2(3-u^2)/(1+u^2)^3$，$K(0)=6$。这个例子有非负谱，核本身却在 $u>\sqrt3$ 时变负。正定性作用于带全部自项的矩阵，单项的符号没有这样的要求。}
+
+\subsection{四个角度费用与一元证书}
+取
+\[
+ (S_1,S_2,S_3,S_4)=(12926067,12978150,12995016,13007996),
+ \quad q_i=\sqrt{S_i}/3600 .
+\]
+各项都满足 $763^2S_i\ge762^2\cdot3600^2$。因此当 $X$ 为 $D_*$ 分离时，$q_iX$ 是 $d$ 分离的。取 \file{Price9/Atoms} 中的参考向量 $v_i$，记第四节相应函数为 $A_{v_i}$，令
+\[
+ F_i(r)=A_{v_i}(q_ir)+G(q_ir),\qquad c_i=\|v_i\|^2 .
+\]
+把式 \eqref{fee} 用于 $q_iX$ 即得式 \eqref{angular}。第一个 $q_i$ 小于一，所以仅把物理分离度提高至 $0.762$ 并不足以应用这四份证书。
+
+
+\art{b-scale}{左图将四个伸缩因子离 1 的差放大千倍。右图将归一化长度 1 作为示例，标出它在四个物理尺度下的原像。原始插值数据无需改动。}
+\para{每次伸缩逐一核对}
+最短物理距离 $r=.763$ 是伸缩后距离下界最紧的情形。清去平方根后的比较余量为 $763^2S_i-762^2\cdot3600^2$。表中间列均为精确整数，最右列只给出显示值。
+\longtab{\begin{tabular}{@{}rrr r@{}}\toprule
+$i$&$S_i$&平方比较余量&$H_ic_i/(2L)$\\\midrule
+1&12926067&9259323&1.6673822303\\
+2&12978150&30330367350&1.5188453956\\
+3&12995016&40149229704&0.2393228357\\
+4&13007996&47705783324&1.7856707457\\\bottomrule\end{tabular}}
+第一行的正余量很小，仍为严格正整数。因此四个缩放后的样品满足同一前提。对 $q_iX$ 做完有向求和再用原样品的点对作指标，点数和每对出现的次数都不变。若直接对 $X$ 套一次角向估计再改变某一条边的长度，就失去了整体伸缩所保证的三角形相容性。
+
+\blk{引理 6（径向证书）}
+以 \file{price9/axis.json} 及对应的 Lean 整数定义给出的 $P$、$L$ 和四个正权 $H_i$ 满足 $P(t)\ge0$（$t\ge0$）、式 \eqref{radial} 和式 \eqref{ratio}。
+
+\proofstart
+置 $x=(r/s)^2$，$a=L/s^{12}$，$b=2L/s^6$。由整数恒等式验证 $a,b$ 都是整数。此时 $(1000q_ir)^2=S_ix$。把四组插值节点、费用折线节点、端点截断及两条短对补偿的拐点并在一起。在每个所得区间上，插值二次式的平方至多四次，奇阶多出一次 $x$，折线与端点容量的乘积至多二次，故每个 $F_i(s\sqrt x)$ 都是次数至多五的有理多项式。若超过某项的支撑端，只将该项置零。由 $x^6D_0(x)>0$，待证式等价于
+\begin{equation}\label{residual}
+ (a-bx^3)D_0(x)-x^6N_0(x)
+   -x^6D_0(x)\sum_{i=1}^{4}H_iF_i(s\sqrt x)\ge0 .
+\end{equation}
+
+给出所用的精确符号判据。对区间 $[l,h]$ 上次数至多 $m$ 的多项式 $Q$，取公共正分母 $M$，检查
+\[
+ M(1+z)^m Q\left(\frac{l+hz}{1+z}\right)
+ =M\sum_{j=0}^m Q_j(l+hz)^j(1+z)^{m-j}
+\]
+的每一系数非负，其中 $Q_j$ 为 $Q$ 的幂系数。令 $z$ 遍历非负实数，再取极限补上 $h$。在射线 $[l,\infty)$ 用 $MQ(l+z)$。若有内部切点，则相邻两段包含公共端点。故这一检验不要求被检验多项式在接缝处严格为正。
+
+在 \file{Price9/Kernel}，上述检验给出 \file{spectral}。在 \file{Price9/Rows0} 至 \file{Rows3}、\file{Lines} 和 \file{Quintics}，逐项验证区间多项式与 $F_i$ 一致。在 \file{Price9/Panels00} 至 \file{Panels27}，径向表从 $x=(0.763/3.6)^2$ 开始，333 个区间连同内部分割共 373 段，最后一段一直延伸至无穷。逐段应用整数比较即得式 \eqref{residual}。分段覆盖和共同参数由 \file{Price9/Radial}、\file{Result} 和 \file{Join} 汇合。检查中同时验证了通分多项式及插值缓存的定义等式。
+
+最后把 $K(0)$ 的阶乘和与四项 $H_i\|v_i\|^2$ 相加，记结果为 $T$。若式 \eqref{exact} 的分子、分母分别为 $u_*,v_*$，则整数比较给出
+\[
+ v_*T=2Lu_*,\qquad 887v_*\le100u_*,
+ \qquad 10^{15}u_*<8874620143434042\,v_* .
+\]
+这三项依次给出式 \eqref{ratio}、引理 3 所需的门槛和严格的十进制上界。见 \file{Price9/Prices}。\qedmark
+
+
+\art{b-slack}{用 P9 原向量及折线重建得到的比较。左图显示势 $V$、核 $K/L$ 和总角向费 $\sum H_iF_i/L$。右图将比较余量取常用对数。绘图点只帮助观察量级，连续非负性由全部分段证出。}
+\para{为何图形不能决定不等式}
+左图中两条辅助曲线相加以后会非常接近势曲线。右图显示，即使在势阱附近的有限区间上，余量也有若干相差很大的尺度。两端各选一点并连接成折线，无法判定两点之间的高次函数是否曾经下降到零以下。随附的 \file{radial.csv} 为 4054 个距离上的显示数据，公开坐标与归一化方便复画。每个点的比较余量在有理数中先做减法，最后才为绘图转换为近似值。右图只显示其中靠近势阱的部分。
+
+\para{从五项贡献还原分数}
+核项 $K(0)/(2L)$ 约为 $3.663398936057$，四项的总和约为 $5.211221207377$。这两个近似数相加能辨认前面的小数位，却不足以保证严格的最后一位。用第 1 节的 $u_*,v_*$ 直接作整数减法，得到
+\[
+ 8.874620143434042-b_*
+ =\frac{77846165247796220305672490101389}{2\cdot10^{47}}>0.
+\]
+严格余量约为 $3.8923\cdot10^{-16}$。这个差是公布的十进制数与证明用有理数之差，不能据此估计 $b_*-B$。
+
+\para{定理 1 的结论}
+对 $D_*$ 分离的样品，第二节的合并原理和引理 4 至 6 给出 $E(X)\ge-b_*N$。由 $b_*\ge8.87$，引理 3 把结论推广到全部有限样品，空集显然满足。单点样品给出零，所以取上确界的集合非空且有上界。每个可用的稳定性常数都是此集合的上界，而上确界本身也给出稳定性不等式。由此定理 1 成立。\qedmark
+
+
+\subsection{怎样单独复核径向比较}
+\para{一个低阶算例}
+为说明有理化的位置，暂令 $P(t)=1$，只展示变换规则。直接计算得 $K(0)=1$、$K(u)=1/(1+u^2)$。这时 $N_0=1,D_0=1+x$。若一个区间内的总费用是 $Q(x)$，径向残差便是
+\[
+ (a-bx^3)(1+x)-x^6-x^6(1+x)Q(x).
+\]
+实际证明将 $P$ 恢复为给定的 85 次谱，步骤相同。该算例本身不提供定理中的数值界。
+
+\para{从物理坐标转到证书坐标}
+取 $r=s\sqrt x$。因 $r^{-6}=s^{-6}x^{-3}$，有
+$x^6LV(r)=a-bx^3$。第 $i$ 个尺度的插值变量为 $S_ix$。若某一段的端点为 $e_j,e_{j+1}$，其局部参数为
+\[
+ \lambda_i=\frac{S_ix-e_j^2}{e_{j+1}^2-e_j^2}.
+\]
+上式分母是正常数。参考向量的线性项只涉及零阶，故不会重新引入根号。式 \eqref{edge} 中所有折线与正部也都以距离平方为变量。在由端点确定的每一段中选定分支后，残差的符号只取决于有理多项式。
+
+
+\para{重建一段上的四项费用}
+在给定尺度下，设 $X=S_i x$，局部两个节点的平方为 $e<f$。三种基函数乘以 $(f-e)^2$ 后变为
+\[
+ (f-e)(f-X),\qquad(f-e)(X-e),\qquad(X-e)(f-X).
+\]
+两两相乘后的次数不超过四。若该阶为奇数，在向量模平方中还要乘 $X$，给出至多五次。零阶的参考线性项只保留一个基函数。第 5 节使用的折线变量 $r_{\rm scaled}^2$ 为 $X/10^6$，不能直接把千倍后的平方送入原折线。对端点距离平方
+\[
+ \alpha^2 X/10^6+\beta^2,\qquad
+ (1-\alpha)^2 X/10^6+\beta^2
+\]
+分别与 $d^2/2$ 比较，决定正部是否为零。端点容量关于 $X$ 分段仿射，乘折线后至多二次。两层短点对的补偿也只涉及分段仿射函数。
+
+\para{怎样证明一个区间中没有遗漏分支}
+用有理数列出所有可能改变公式的位置，包含插值节点、折线节点、两个端点容量拐点及两个补偿阈值。若候选区间内部仍含这些位置，就把每个小段的表达式分别展开，核对合并后的各次系数一致。只有完成这一步，才可取小段中点来确定究竟使用哪个公式。中点只用于选择不变的分支，符号仍须在整个闭段上验证。对最右端的零延拓还需单独使用右侧公式。
+\art{interval}{左图给出只验端点会失败的例子。右图将 $[0,2)$ 写成 $x=2z/(1+z)$，横轴遍历非负半轴。最后一个端点可由连续性或最高项系数控制。}
+
+\para{一个区间检查的手算示范}
+若 $Q(x)=q_0+q_1x+q_2x^2$，在 $[l,h]$ 作第七节的代换，未乘公共分母前的系数为
+\[
+ Q(l),\qquad 2q_0+(l+h)q_1+2lhq_2,\qquad Q(h).
+\]
+若三项均非负，整个区间通过。若中项为负，只说明本次充分条件没有给出结论，可以再细分。例如 $Q(x)=(x-1)^2$ 在 $[0,2]$ 得 $(1,-2,1)$，分成 $[0,1]$ 和 $[1,2]$ 后分别为 $(1,0,0)$ 与 $(0,0,1)$，于是两个子段都通过。实际大整数计算也要区分“尚未证出”和“发现反例”。
+\cert{在本稿固定的 P9 数据上，谱有 27 个切点。径向比较的 333 个基本区间内另有 40 个切点。包括最后一条射线在内共 373 段。末段使用 $x=l+z$，故并未对长程作用作距离截断。这里省略每段展开后的高次系数，电子证明同时检查端点覆盖和符号。}
+
+
+\para{更高次时的整系数递推}
+写 $Q(t)=\sum_{i=0}^m a_i t^i$。把 $t=A(z)/B(z)$ 代入，其中 $A=l+hz$、$B=g(1+z)$，则覆盖的区间是 $[l/g,h/g]$ 的左闭右开部分。由最高次项开始，令 $R_0=a_m$，递推
+\[
+ R_j=A R_{j-1}+a_{m-j}B^j.
+\]
+归纳可得 $R_m=B^mQ(A/B)$。当 $g,l,h$ 和 $a_i$ 是整数时，递推只涉及整系数多项式。每个系数非负就推出 $Q\ge0$。射线上把 $A$ 换为 $l+gz$、$B$ 换为常数 $g$ 即可。程序 \file{balls.py} 的 \file{sign} 函数按此方式计算，两篇文章中的一元符号比较可共用这一短程序。
+
+\para{从第一个端点走到无穷远}
+第一段左端必须恰等于 $(763/3600)^2$。表中分数可能采用不同分母，相邻区间应采用交叉乘法判断端点是否相同。一个面板若有 $j$ 个严格递增且都在内部的切点，展开后共有 $j+1$ 段。本数据中的最后一个基本区间是射线，其中还含 29 个切点。因此即使角项在很远处已经消失，仍需验证核与势尾的比较。最后只有一段使用射线代换。这个步骤和第三节以球体积约束远点的估计互不替代。
+\reader{把重建所得的 $F_i$ 和 $N_0,D_0$ 代入式 \eqref{residual} 后，可先对所有系数取分母的最小公倍数。因这个数严格为正，乘入后每个实点的符号都保持不变，再用上面的递推。这正是附包独立整数复算的顺序。}
+
+\clearpage
+\section{自由热力学极限与局部替换}
+\proofstart\textbf{（定理 2）}
+每个正整数 $n$ 都可由直线上的 $n$ 个互异点实现。由定理 1 各下确界均存在，取负号得 $\mu=-B$。给定两个非空有限样品 $X,Y$，平移 $Y$ 使所有跨样品距离均大于一。于是全部跨项严格为负，从而
+\[
+ E(X\cup(Y+v))<E(X)+E(Y).
+\]
+特别地取 $Y=X$，除以 $2|X|$ 得 $\mu<E(X)/|X|$。这一结论不需要固定点数的下确界能取到。
+
+
+\art{b-copy}{左图两份样品之间每个跨项都为负。右图用三个三点样品和两个单点拼成 11 个粒子，图中距离为示意，实际放置可任意拉开各部分。}
+\para{严格性来自有限距离}
+若 $X,Y$ 都装在以原点为中心、半径为 $R$ 的球内，取 $\|v\|>2R+1$ 即可。此时 $\|y+v-x\|>1$。每个跨项虽然可以很小，但在这个有限平移下严格为负。若先把距离送到无穷远，极限只给出非严格不等式。因此要用一次具体的平移得到严格性，再用下确界的定义。特别地，对一给定样品 $X$，
+\[
+ \mu\le e_{2|X|}\le
+ \frac{E(X\cup(X+v))}{2|X|}<\frac{E(X)}{|X|}.
+\]
+不存在任何一个有限样品取得 $\mu$，这和给定粒子数时可能存在极小构型相容。
+
+任给 $\varepsilon>0$，取 $m$ 点样品使其密度 $d_0<\mu+\varepsilon/2$。写 $n=km+r$，$0\le r<m$。对 $n\ge m$，逐个放置 $k$ 份样品和 $r$ 个单点，使每个新部分到所有已放置部分的距离均大于一。所得构型给出
+\[
+ \mu\le e_n\le\frac{km}{n}d_0
+       =d_0-\frac{r}{n}d_0
+       \le d_0+\frac{m|d_0|}{n}<\mu+\varepsilon
+\]
+对充分大的 $n$ 成立。结合定理 1 即得定理 2。\qedmark
+
+
+\para{检查这里的极限量词}
+在选定误差 $\varepsilon$ 后，先选一份足够好的有限样品。其点数 $m$ 和每粒子能量 $d_0$ 随后保持固定。选整数
+\[
+ n_0>\max\{m,2m|d_0|/\varepsilon\}.
+\]
+则每个 $n\ge n_0$ 都能用同一份样品拼出所需上界，无需限制 $n$ 是 $m$ 的倍数。余数贡献的误差来源是把 $km$ 归一化改为除以 $n$。单点本身没有内能，新增的跨项只让能量更低。由此得到全序列的极限。整段没有交换固定点数的极小化和极限，也没有调用最优样品的存在性。
+
+\casework{设只考察两点样品，距离为 1。若 $n=2k+1$，取 $k$ 对加一个孤点，就有 $e_n\le-k/(2k+1)$。右边趋于 $-1/2$。这个例子展示了怎样靠拼接消去余数。将两点样品换成逼近 $\mu$ 的那一份样品，才得到定理 2 的精确极限。}
+
+\blk{推论 7（单块替换）}
+若 $X$ 在固定粒子数下全局极小，$\varnothing\ne U\subseteq X$，$m=|U|$，定义
+$\Phi(X,U)=E(U)+E(X\mathbin{\backslash}U)-E(X)$。则
+\[
+ \mu\le E(U)/m\le e_m+\Phi(X,U)/m .
+\]
+因此，若有一列这样的样品与子块，$m\to\infty$ 且 $\Phi(X,U)/m\to0$，则子块能量密度趋于 $\mu$。另若某候选值 $h$ 满足 $\mu\le h$，且在这些子块上能证明 $E(U)/m\ge h-o(1)$，则 $\mu=h$。
+
+\proofstart
+将任意 $m$ 点竞争者 $Y$ 平移至远处，与保留部分合并。全局极小性给出 $E(X)\le E(X\mathbin{\backslash}U)+E(Y)$，保留部分为空时也成立。移项后对 $Y$ 取下确界，得到上界。下界由 $\mu$ 的定义给出。最后应用定理 2 及夹逼原理。\qedmark
+
+推论的作用是把体能比较归约到一个子块。定理 1 和定理 2 并不保证全局极小样品中存在满足指定局部几何与边界条件的子块。
+
+
+
+\art{b-patch}{左图只画出跨界作用中的部分近边。计算 $\Phi$ 时要计入所有跨界距离。右图取走七颗，保留其余粒子，再在远处放置任意七颗竞争者。平移距离不按比例。}
+\para{把替换的符号逐项核对}
+令 $Z=X\mathbin{\backslash}U$，$I(U,Z)=\sum_{x\in U,\ z\in Z}V(\|x-z\|)$。每一条跨边都有唯一一个端点在 $U$，所以不需要再除以二。有
+\[
+ E(X)=E(U)+E(Z)+I(U,Z),\qquad \Phi(X,U)=-I(U,Z).
+\]
+把 $m$ 点竞争者 $Y$ 放到远处得 $E(X)\le E(Z)+E(Y)$。代回即得 $E(U)-\Phi(X,U)\le E(Y)$。对所有 $Y$ 取下确界，右端是 $m e_m$。由 $E(U)\ge m e_m$ 还可反推 $\Phi(X,U)\ge0$。这里的非负性用到了整个样品的全局极小性。对任意手选点集，不能预先假设跨界和具有同样的符号。
+
+\para{条件推论的适用边界}
+可以把 $U$ 理解为从全局极小样品里切出的一个大块。$\Phi$ 是切断相互作用所需补回的能量，其定义保留符号。若所有跨界相互作用都是吸引，$\Phi$ 为正。推论只用到它除以块内点数后趋于零，并不要求边界处的每一项都为负。证明中使用的是固定点数的下确界，故不需要在远处放置一个确切达到最小值的样品。只要对每个竞争者的不等式都成立，即可取下确界。
+\why{取 $h$ 为某一候选晶体的体能时，要得到等号还需两个独立输入。一是该候选提供上界 $\mu\le h$，二是至少能选出一列满足子块几何下界与边界条件的样品。稳定性定理只提供共同的下界，不能替代第二个输入。}
+
+
+\subsection{一个足以控制边界项的几何条件}
+以下给出推论 7 的一个直接应用，说明“边界相对较小”的几何含义。它是额外的纸面推导，不属于附包的形式化定理清单。
+
+\blk{补充命题}
+设有限样品 $X_j$ 一致 $\eta$ 分离，$\eta>0$。令 $U_j\subset X_j$，$m_j=|U_j|\to\infty$。若对于每个固定 $T>0$ 都有
+\[
+ \frac{\#\{x\in U_j:\ \exists y\in X_j\mathbin{\backslash}U_j,\ 
+               \|x-y\|\le T\}}{m_j}\longrightarrow0 ,
+\]
+则 $|\Phi(X_j,U_j)|/m_j\to0$。此结论本身无须 $X_j$ 极小。
+
+\proofstart
+在任一点附近，半径 $r\ge\eta$ 内的点数至多 $(1+2r/\eta)^3\le27(r/\eta)^3$。固定 $T\ge\max(1,\eta)$，把跨界和按距离分成近、远两组。近组只由上述边界点产生。每个边界点在这一组中的绝对贡献至多为
+\[
+ C_{\eta,T}=27(T/\eta)^3(\eta^{-12}+2\eta^{-6}).
+\]
+固定 $T$ 后，近组的总绝对值除以 $m_j$ 趋于零。
+
+对每个内点，远组按 $2^k T<r\le2^{k+1}T$ 分壳。由 $|V(r)|\le3r^{-6}$，每个内点远组的绝对和不超过
+\[
+ \sum_{k\ge0}27(2^{k+1}T/\eta)^3\,3(2^kT)^{-6}
+   =\frac{648}{\eta^3 T^3}\sum_{k\ge0}2^{-3k}.
+\]
+该界与样品大小无关。先对 $j$ 取上极限，再让 $T$ 趋于无穷，就给出所需结论。\qedmark
+
+\art{b-boundary}{左图是固定厚度边界的二维类比。右图计算每边 $m$ 个点的方格或立方格中，一层边界所占的比例。补充命题对任意分离样品适用，必须逐个固定厚度检查边界比例。}
+\para{怎样应用，哪里仍需输入}
+例如 $U_j=X_j\cap B(o_j,R_j)$，$R_j\to\infty$，且 $m_j\ge cR_j^3$。距外部点不超过 $T$ 的内点必在厚度 $T$ 的内球壳中。以这些点为中心放半径 $\eta/2$ 的开球，球互不相交，并全在半径 $R_j+\eta/2$ 与 $R_j-T-\eta/2$ 之间。体积之差是 $O_{\eta,T}(R_j^2)$，所以所需比例为 $O_{\eta,T,c}(R_j^{-1})$。这里 $T$ 要先固定，再让 $j$ 增大。
+
+若这些样品还全局极小，便能由推论 7 得到球内每粒子能量趋于 $\mu$。这只处理了边界。要把它与某一指定晶体的能量相等，还要给出球内能量下界。若一列球根本没有体积阶的粒子数，上述球壳计数也不能单独证明比例趋于零。将这种独立假设写出，可以避免把自由热力学极限误读为对局部晶体形状的分类。
+
+\clearpage
+\appendix
+\section{电子证明附录与复核次序}
+随文的 \file{LJ-Stability-P9.zip} 给出本证明用到的完整整数数据、生成脚本、Lean 源码和核验记录。大整数表按附录中的源定义取值，正文保留生成算式和覆盖规则。表的搜索方法不属于定理的假设。建议先看以下四个入口，再按引理回查数据。
+\begin{enumerate}\raggedright
+\item \file{LJ/Price9/Bound.lean} 将三角形证书与双相位预算合并。角度部分在 \file{LJ/C7/Complete.lean} 封闭。
+\item \file{LJ/Smaller/Combine.lean} 先对分离样品证明不等式，再去掉分离条件，最后取上确界。
+\item \file{Check9.lean} 查询主定理和关键中间结果所依赖的公理。定理 1 的入口为 \file{LJ.Stability.P9.unconditional_upper_bound_explicit}。
+\item \file{Bulk.lean} 中的 \file{strict_finite}、\file{finite_limit}、\file{bulk_bound}、\file{replace_patch} 和 \file{local_crystallization} 分别对应严格性、极限、数值界、替换不等式及其条件推论。
+\end{enumerate}
+从解压目录按 \file{README.md} 固定工具链与依赖。先重建证明模块，再查询定理。仅重生成整数表或阅读一次构建日志不能替代类型检查。本文中稳定性常数的上界固定采用式 \eqref{exact}。
+
+
+\subsection{不用 Lean 的独立复算顺序}
+附带的 \file{stability_check.py} 与 \file{balls.py} 只用 Python 标准库。把 \file{LJ-Stability-P9.zip} 解压后，以含有 \file{price7}、\file{price9} 和 \file{LJ} 的目录作为脚本参数。脚本不运行 Lean 命令，也不借用工程中已生成的多项式符号结论。其检查分为以下部分。
+
+\longtab{\begin{tabular}{@{}p{.20\linewidth}p{.42\linewidth}p{.28\linewidth}@{}}
+\toprule
+输入&直接重算的内容&另需查看的证明\\\midrule
+两组探针表&角权、锚点积分、238 个近场子段与远尾&球面平均与最小反例的归约\\
+八条费用折线&严格弦长及六种正半径的阶梯补偿&双相位比较和三角侧项\\
+三角分割树&全体区域键、各树叶数和最大深度&叶盒上的实数不等式\\
+谱多项式&28 个区间、分子分母与 $K(0)$&球面平均的正定性\\
+向量与伸缩参数&重建费用、复核 373 个径向段和最终分数&从有向和恢复能量\\\bottomrule\end{tabular}}
+
+\para{怎样读一份计算机辅助证明}
+对以上每一类计算，都要问清有限输入是什么、精确检查的谓词是什么、谓词怎样推出关于所有实数的结论。以径向段为例，输入是整数端点和系数表，谓词是变换后的系数非负，实数语义由第 7 节的区间代换给出。三者分别解决数据、算术和连续域的覆盖。形式化证明与可阅读数学说明互相配合的做法还可参考 \cite{fly}。
+
+\para{建议的核查次序}
+先沿第 2 节的恒等式检查方向与自项。再分别回看第 3 节的归约、第 4 至 6 节的三角侧项，以及第 7 节的径向核。最后核对第 8 节中 $\mu=-B$ 的量词和附加条件。若只用独立程序复算，应按上表保留尚未重演的项目。正文中的图均作解释用，角度、斜率和距离的比较都以算式为准。
+
+
+\subsection{从球冠的三个矩直接复算近场}
+这里说明怎样在不知道预先生成的多项式系数时重做第 3 节的连续覆盖。为免和第 4 节的记号混淆，本小节用 $P_1^{\rm force}$ 表示第 3 节中 $\kappa=1$ 的力与势的线性组合。
+
+\para{第一步，切开所有改变公式的位置}
+对给定的一行半径 $R$，平台与外缘对应 $h=C,A$。只有在 $R-h<r<R+h$ 时相应球冠才有正面积。将所有落在 $[D,7]$ 内的 $R\pm h$ 以及 $2D$ 都列入分割。附包另有一些为符号检验添加的切点。第一组 $D=.762$ 的五个子段从下列六个端点读出，
+\[
+ .762,\quad .811266,\quad .826734,\quad .911266,\quad .926734,\quad .973266 .
+\]
+对每个子段只需用中点判断哪些球冠有效。到达两侧的截断端点时，新增或消失的球冠面积趋于零，积分的同一多项式仍给出正确极限。
+
+\para{第二步，把积分化为三个多项式}
+令 $M_j(r)$ 是第 3 节中 $r^3$ 乘以 $v^j g$ 的均匀角积分，$j=0,1,2$。固定 $R$ 后，两个球冠的贡献均为
+\[
+ \frac{r^{2-j}}{2A^2}
+ \left(\frac{B\gamma^{j+1}}{j+1}+\frac{H\gamma^{j+2}}{j+2}\right),
+ \qquad \gamma=\frac{h^2-(r-R)^2}{2R}.
+\]
+外缘用 $(B,H)=(A^2-(r-R)^2,-2R)$，平台补偿用 $((r-R)^2,2R)$。没有命中相应球冠时该项置零。因为 $B,\gamma$ 的次数至多为二，$M_j$ 在本段内次数至多为 $6+j$。
+
+\para{第三步，恢复角变量}
+置 $T=M_0-3M_1+3M_2/2$。去掉每行的正因子 $R_0^3/10^{28}$ 后，对 $r^3J$ 的贡献为
+\[
+ U M_0-\tfrac12W_0 T
+       + V_0(M_0-M_1)u +\tfrac32 W_0 T u^2.
+\]
+这里 $T$ 来自 $P_2(1-v)=1-3v+3v^2/2$。将各行乘回正因子并相加，再从中扣除力项。若 $a,b,c$ 表示上式累加后按 $u$ 的次数分出的三项系数，则
+\[
+\begin{aligned}
+ r^{13}(J-P_1^{\rm force})
+   &= r^{10}(a+b u+c u^2)\\
+   &\quad-12(r^6-1)u+k(r-2r^7).
+\end{aligned}
+\]
+$r\ge D>0$ 保证清分母保持符号。三项系数关于 $r$ 次数均不超过 18。角区间的端点关于 $r$ 至多一次，因此代入第 3 节的三个 Bernstein 系数后，次数至多为 20。
+
+\para{第四步，整数比较}
+每个径向子段将角域平分为两半，每半有三个待判号的多项式。第一轮用 $91\cdot2\cdot3=546$ 项，第二轮用 $147\cdot2\cdot3=882$ 项。独立复算的 \file{nearfield} 直接用上述球冠矩构造这些多项式，再用第 7 节的递推检查，未借用已有的角系数缓存。每一轮同时核对切点从 $D$ 连到 7，且每个球冠的启闭点都在分割中。由此可直接检查本环节对整条近场实区间的覆盖。
+
+\subsection{沿着第一个径向区间走一遍}
+\para{起点与伸缩}
+在物理门槛 $r=.763$ 处，
+\[
+ x=(r/3.6)^2=\frac{582169}{12960000}.
+\]
+表中第一段使用另一组公共分母。把分数约简后，上端为 $7258050/159347951$。下表给出左端 $S_i x$ 的显示值，注意其单位为放缩长度乘千以后的平方。
+\longtab{\begin{tabular}{@{}rrl@{}}\toprule
+$i$&$S_i x$&插值位置\\\midrule
+1&580644.714454&第一段内，最靠近下端\\
+2&582984.306123&第一段内\\
+3&583741.934391&第一段内\\
+4&584325.001800&第一段内\\\bottomrule\end{tabular}}
+由于 $762^2=580644$，第一行只比容许值大约 $0.714454$。直接使用没有伸缩的门槛 $.762$ 将不足以容纳第一个尺度。
+
+\para{哪些分支在整段上固定}
+在第一段的右端，四个 $S_i x$ 中最大的一个仍小于 $592494$，小于第二个插值节点的平方 $825^2=680625$。同时也小于第一片折线的右端 $629642.25$。八条折线在这一片的两个节点值都为零。两条补偿的首个拐点为 $1.09\cdot762^2=632901.96$，也在本段以外。因此折线乘容量项在此段消失，两个正部都取非截断的仿射式。此时式 \eqref{edge} 对第 $i$ 个尺度简化为
+\[
+ \frac{G(q_i r)}{10^{30}}
+ =3.8\left(1.18-\frac{S_i x}{762^2}\right)
+   +\frac{127}{15}\left(1.09-\frac{S_i x}{762^2}\right).
+\]
+把这一行与 $A_{v_i}$ 相加便得 $F_i$。四份 $A_{v_i}$ 使用相同的节点与曲率行，但坐标 $S_i x$ 和参考向量不同，仍需分开代入。
+
+\clearpage
+\para{先在端点检查量级}
+在该段左端点，取 $K=K(r/3.6)$，除以 $L$ 后各项的近似值为
+\[
+\begin{aligned}
+ V(r)&\simeq15.550158919332,\\
+ K/L&\simeq1.091632464976,\\
+ \sum_iH_iF_i(r)/L&\simeq13.936529136149,\\
+ V(r)-K/L-\sum_iH_iF_i(r)/L&\simeq0.521997318206.
+\end{aligned}
+\]
+\art{b-radial}{左图比较第一段左端的势能和两项辅助量之和。右图展示完整的 4054 个绘图样本，横坐标只到约 7.17。证明中从最后一个切点到无穷远的区间没有截断。}
+这四个数见 \file{radial.csv} 首个数据行。若最后一行变成负数，优先检查有向和与无序和有无混用、$10^{30}$ 是否只乘了一次、伸缩是否重复施加。端点检查通过后，还要对整段作变换并检查全部系数。
+
+\para{如何处理下一段}
+下一段从完全相同的有理端点开始。某个参数改变分支时，只替换受影响的多项式。例如某条折线斜率改变而伸缩和节点区间不变时，只有该折线与端点容量的乘积需要更新。脚本为了易读，按原始节点重新构造每段的系数，逐段检查公式相容、端点覆盖及变换后的符号。最后一段以射线代换闭合，因此不存在因画图范围有限而丢失的势能项。
+
+
+\renewcommand{\refname}{参考文献}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{yuh} S. A. Yuhjtman. A sensible estimate for the stability constant of the Lennard--Jones potential. \href{https://arxiv.org/abs/1501.05248}{arXiv:1501.05248}.
+
+\bibitem{kw} M. K. H. Kiessling and D. J. Wales. A note on the minimal pairwise distance in optimal Lennard--Jones $N$-body clusters. \extref{https://arxiv.org/abs/2511.15008}{arXiv:2511.15008}.
+\bibitem{ps} H. P\'erez-S\'anchez. A lower bound of $-9.1773$ for the Lennard--Jones energy per particle in three dimensions, verified in Lean. Zenodo, v1.0.1 (2026). \extref{https://doi.org/10.5281/zenodo.25323818}{doi:10.5281/zenodo.25323818}.
+\bibitem{ce} H. Cohn and N. Elkies. New upper bounds on sphere packings I. \emph{Ann. of Math.} 157 (2003), 689--714. \extref{https://doi.org/10.4007/annals.2003.157.689}{doi:10.4007/annals.2003.157.689}.
+\bibitem{three} H. Cohn, D. de Laat and A. Salmon. Three-point bounds for sphere packing. \extref{https://arxiv.org/abs/2206.15373}{arXiv:2206.15373}.
+\bibitem{bl} X. Blanc and M. Lewin. The crystallization conjecture: a review. \emph{EMS Surv. Math. Sci.} 2 (2015), 255--306. \extref{https://doi.org/10.4171/EMSS/13}{doi:10.4171/EMSS/13}.
+\bibitem{dlmf} F. W. J. Olver et al., eds. \emph{NIST Digital Library of Mathematical Functions}, \S 14.30, Addition Theorem. \extref{https://dlmf.nist.gov/14.30.E9}{Eq. (14.30.9)}.
+\bibitem{fly} T. Hales et al. A formal proof of the Kepler conjecture. \extref{https://arxiv.org/abs/1501.02155}{arXiv:1501.02155}.
+
+\end{thebibliography}
+
+
+\end{document}

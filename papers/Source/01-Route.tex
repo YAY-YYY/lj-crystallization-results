@@ -1,0 +1,150 @@
+% !TeX program = xelatex
+% Compile twice with XeLaTeX or use Tectonic. Keep the figures directory alongside this file.
+% The author line can be set by defining \PaperAuthor and \PaperAffiliation.
+\documentclass[UTF8,12pt,scheme=plain,a4paper]{ctexart}
+\usepackage{amsmath,amssymb,booktabs,geometry,graphicx,xcolor,hyperref}
+\usepackage{unicode-math}
+\geometry{left=30mm,right=30mm,top=28mm,bottom=27mm,headheight=18pt,headsep=8mm}
+\definecolor{ink}{HTML}{182F3C}
+\definecolor{accent}{HTML}{0D625D}
+\definecolor{muted}{HTML}{4B626D}
+\definecolor{grid}{HTML}{D6E2E5}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=accent,citecolor=accent,
+  urlcolor=accent,pdftitle={证明路线 · 三维 Lennard--Jones 双基元周期点集的唯一极小构型},pdfauthor={ChatGPT (OpenAI Codex)},bookmarksnumbered=true}
+\providecommand{\PaperAuthor}{}
+\providecommand{\PaperAffiliation}{}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\SSS}{\mathbb S}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\stage}[1]{{\small\ttfamily #1}}
+\newcommand{\para}[1]{\par\smallskip\noindent{\bfseries\color{ink}#1}\enspace}
+\newcommand{\qedmark}{\hspace*{\fill}\nobreak\(\square\)}
+\newcommand{\blk}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\quad\ignorespaces}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\parskip}{3.1pt plus .6pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=9000 \widowpenalty=9500 \displaywidowpenalty=9000
+\raggedbottom
+\allowdisplaybreaks[1]
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\linespread{1.18}
+\setlength{\parindent}{2em}
+\ctexset{section={format=\large\sffamily\bfseries\color{ink},beforeskip=2.3ex,afterskip=.9ex},subsection={format=\normalsize\sffamily\bfseries\color{ink},beforeskip=2ex,afterskip=.7ex}}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\vbox{\hbox to\textwidth{\footnotesize\sffamily\color{muted}双基元周期晶体的 HCP 唯一最优性\hfill 证明路线}\vskip 3pt{\color{grid}\hrule}}}
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil{\small\color{muted}\thepage}\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\IfFontExistsTF{SimSun}{\setCJKmainfont[BoldFont={SimHei}]{SimSun}}{}
+\IfFontExistsTF{Microsoft YaHei}{\setCJKsansfont[BoldFont={Microsoft YaHei Bold}]{Microsoft YaHei}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\newcommand{\file}[1]{{\small\ttfamily\color{accent}\detokenize{#1}}}
+\newcommand{\proofstart}{\par\noindent\textbf{证明}\enspace}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\keybox}[1]{\par\medskip\noindent\textsf{\textbf{\color{accent}#1}}\quad}
+\setlength{\emergencystretch}{4em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{11pt plus 2pt minus 1pt}
+\setlength{\intextsep}{11pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{5em}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.83}
+\renewcommand{\textfraction}{.09}
+\renewcommand{\floatpagefraction}{.68}
+\renewcommand{\contentsname}{阅读目录}
+\setcounter{tocdepth}{2}
+\newcommand{\art}[2]{%
+\begin{figure}[htbp]\centering
+{\color{grid}\rule{\linewidth}{.5pt}}\par\vskip2pt
+\includegraphics[width=\linewidth]{figures/#1.pdf}\par
+\refstepcounter{figure}\label{fig:#1}
+\begin{minipage}{.988\linewidth}\small\raggedright
+{\sffamily\bfseries\color{accent}图 \thefigure}\hspace{.8em}#2
+\end{minipage}\par
+{\color{grid}\rule{\linewidth}{.45pt}}\end{figure}}
+\newcommand{\point}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\par\nobreak\smallskip}
+\newcommand{\bridge}[2]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\enspace#2\par\smallskip}
+\newcommand{\reader}[1]{\bridge{复算提示}{#1}}
+\newcommand{\casework}[1]{\bridge{算例}{#1}}
+\newcommand{\checkthis}[1]{\bridge{条件检查}{#1}}
+\newcommand{\sourcecheck}[1]{\par\smallskip{\small\color{muted}\noindent 证明定位\enspace#1\par}\smallskip}
+\newcommand{\proofpart}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1}\enspace}
+\newcommand{\longtab}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.18}#1\end{center}}
+\newcommand{\extref}[2]{\href{#1}{\textsf{#2}}}
+\newcommand{\Rd}{\mathbb R^3}
+\newcommand{\ct}[1]{\mathrm{#1}}
+\newcommand{\dii}{\mathop{}\!\mathrm d}
+\newcommand{\half}{\tfrac12}
+\newcommand{\sqn}[1]{\left\|#1\right\|^2}
+\newcommand{\pd}{\partial}
+\newcommand{\norms}{\mathcal N}
+\AddToHookNext{shipout/foreground}{\put(85,-61){\color{accent}\sffamily\fontsize{9.5}{11}\selectfont 主要数学推导与撰写\quad\textbf{ChatGPT (OpenAI Codex)}}}
+\begin{document}
+
+\newcommand{\opening}[2]{\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{accent}证明路线 \quad / \quad #2 \hfill P9 \quad 2026 年 12 月}\par
+\vspace{2.5mm}\noindent{\LARGE\sffamily\bfseries\color{ink}#1}\par\smallskip}
+\newcommand{\heading}[2]{\noindent{\small\sffamily\color{accent}详稿页码索引\hfill #2}\par
+\noindent{\Large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\lead}[1]{\par\medskip\noindent{\sffamily\bfseries\color{accent}#1}\par\nobreak}
+\newcommand{\pic}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par}
+\newcommand{\summary}[2]{\par\medskip\noindent{\small\textbf{\sffamily\color{accent}#1}\quad #2}\par}
+\newcommand{\step}[3]{\par\medskip\noindent{\sffamily\bfseries\color{accent}0#1\quad #2}\hfill{\footnotesize\color{muted}#3}\par\nobreak\smallskip}
+\newcommand{\smallnote}[1]{\par\smallskip\noindent{\small\color{muted}#1}\par\smallskip}
+
+\opening{双基元周期点集中的 HCP 唯一最优性}{01}
+\lead{先问等号可能在哪里出现}
+取成对势 $V(r)=r^{-12}-2r^{-6}$。允许由任意可逆矩阵生成的平移格 $L$，以及相对位移任意的两个不同陪集。单一布拉维格也能用一个指数二子格写成这种形式。记每粒子能量为 $e(X)$。
+\[
+ X=(u+L)\cup(v+L)\quad\Longrightarrow\quad e(X)\ge e_* .
+\]
+只有整体平移、旋转或镜像后与最优六方最密堆积（HCP）相同的点集能取等号。面内边长约为 $0.971274$，相邻层距与边长之比约为 $0.816382$，每粒子能量约为 $-8.61107045937$。
+\lead{读图时沿编号从左上走到右下}
+\pic{a-flow}
+\smallskip
+\summary{主线}{先在 HCP 内找到参照，再把任何不比它差的竞争者限制到三种近邻排列，最后逐类判定等号。}
+\summary{范围}{证明保留晶格剪切、体积和相对位移的自由度。一般多轨道周期点集与任意自由样品仍在本定理的范围之外。}
+\newpage
+\heading{从所有晶胞缩小到两种面格}{01 / 02}
+\step{1}{先找参照}{§§1--3，第 3--14 页}
+对固定形状，固定一个点，把它到其他点的距离记为 $r$，令 $S_j=\sum r^{-j}$。把整体尺度记为 $\lambda$。配方给出
+\[
+ e(\lambda X)=-\frac{S_6^2}{2S_{12}}
+       +\frac{(S_{12}/\lambda^6-S_6)^2}{2S_{12}}.
+\]
+于是最佳尺度唯一。对 HCP 只剩轴向参数，利用导数符号证明最优轴比唯一，得到试探界 $e_*<-8.61106$。
+\step{2}{用能量找出平面}{§4，第 15--21 页}
+只需处理 $e(X)\le e_*$ 的竞争者。七个配位数估计约束原点附近的点数。结合同一陪集的正负对称性、另一陪集的整数标号模二分类，提取两条独立短平移，约化为该平面内的整数基 $u,v$。
+\pic{a-stack}
+\smallnote{左图沿法向看两侧层隙，右图显示相对位移的平面投影。到这一步还没有假设平面是三角格。}
+\step{3}{从两侧分别估计}{§5，第 22--27 页}
+两侧共享同一面格，层隙和投影分别处理。保留近层的具体点对，用可求和的级数控制全部远层。每侧得到一个下界 $U$，两侧之和不超过 $2e(X)$。下一步只需研究单侧的六个平方距离变量。
+\newpage
+\heading{从近邻排列判定全体等号}{01 / 03}
+\step{4}{用闭盒覆盖所有连续参数}{§6，第 28--36 页}
+每侧要么满足 $U\ge-8.593$，要么对三角或正方形类型之一满足 $U\ge-8.629+4\delta$，其中 $\delta$ 为该侧的平方偏差和。若一侧落入第一种界，两侧相加至少为 $-17.222$，与 $2e(X)<-17.22212$ 矛盾。因此两侧均靠近模板。它们共享的面格又迫使两侧类型一致。
+\pic{a-modes}
+\smallnote{俯视上下相邻层的近点。三角面有同侧孔位和异侧孔位两种选择，正方形面给出第三类标号。}
+\step{5}{把接近变成严格比较}{§7，第 37--47 页}
+用对应的驻定晶体作参照，使总能量的一阶变化抵消。近键的二次增量足以抵偿较远键的损失。若 $\mathcal N$ 是十二个近键平方距离相对该参照的偏差平方和，则
+\[
+ e(X)\ge e(\text{参照})+\mathcal N/40.
+\]
+\step{6}{判定唯一性}{§7 及附录 A，第 47--51 页}
+ABC 和正方形层两类都对应面心立方（FCC）参照，其能量严格高于 $e_*$。ABA 参照为 HCP，只能有 $\mathcal N=0$。刚性估计迫使格基的内积和基元位移全部复原，因而整个点集与最优 HCP 等距。
+\summary{要核对的两处}{全域缩小依赖 57,959 个叶区域的认证。等号依赖局部二次型与无穷远尾项的共同估计。两处的详细推导和电子证明入口均在详稿。}
+
+\end{document}
