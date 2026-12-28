@@ -1,0 +1,35 @@
+name: P9 reproduction
+on:
+  push:
+    branches: [main, review/p9-reproduction]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: Select the scope of this run
+        options: [quick, regenerate, hcp, stability, full]
+        default: quick
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      MODE: ${{ inputs.mode || 'quick' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare Lean 4.19.0 for proof runs
+        if: env.MODE == 'hcp' || env.MODE == 'stability' || env.MODE == 'full'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install leanprover/lean4:v4.19.0
+      - name: Check requested scope
+        run: |
+          echo "Revision $GITHUB_SHA, scope $MODE"
+          /usr/bin/time -v python3 -B -X utf8 verify.py "$MODE"

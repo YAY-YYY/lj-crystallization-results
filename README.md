@@ -1,44 +1,43 @@
-# 三维 Lennard–Jones 结晶研究
+# The three-dimensional Lennard–Jones crystal
 
-**本项目新增的三项成果 100% 由 AI（ChatGPT / OpenAI Codex）完成。** 数学推导、程序与证书、文稿及项目内复核均由 AI 完成。[YAY-YYY](https://github.com/YAY-YYY) 发起项目、提出研究目标并决定公开。引用的前人工作及第三方软件归原作者。AI 复算不等于独立同行评审。
+**Two AI-generated candidate proofs open for independent review** · [中文说明](README.zh-CN.md) · [Reproduction guide](review/README.md) · [Report a check](https://github.com/YAY-YYY/lj-crystallization-results/issues/new/choose)
 
-**[2026 年 12 月 28 日 · 三项新成果与验证记录](results-20261228/README.md)**
+Can the full, untruncated interaction distinguish two close packings with the same twelve nearest-neighbour distances? This project asks how far one can go with two different comparisons. In the first, the unit cell can deform freely but has at most two sites. In the second, the particles have no periodicity constraint at all.
 
-| 研究问题 | 证明稿给出的结论 | 已验证和待验证的范围 |
-|---|---|---|
-| [任意空位](results-20261228/vacancies.md) | 指定母点集可任意选取有限子集，缺少合格邻域时有能量损失 | TL5 数值证书通过，空位与小扰动的解析推导待审 |
-| [三接触插入](results-20261228/contact.md) | 保持原极小团不动，插入粒子并与至少三颗原粒子接触 | 数值证书通过，几何、路径与最短距证明待审 |
-| [局部单向匹配](results-20261228/local.md) | 在精确极小样中，逐渐扩大的匹配区域足以推出能量相等 | 依赖第一项，解析推论待审，匹配区域的无条件存在性未证 |
+## What P9 claims
 
-*All three new research contributions were produced entirely by AI (ChatGPT / OpenAI Codex). Selected computational certificates were replayed. The new proofs await independent review and have not been formalized in Lean.*
+We use $V(r)=r^{-12}-2r^{-6}$ in Euclidean three-space, with each unordered pair counted once. The energy minimum for an isolated pair is $-1$ at $r=1$. No pressure, temperature or cutoff term is included.
 
-## P9 固定版 · 2026 年 12 月 27 日
+| Domain | Proposed result | Inspect the statement |
+| --- | --- | --- |
+| Periodic point sets admitting at most two translation orbits for some full-rank period lattice | Optimizing the scale, lattice shape and offset gives a unique minimizing **point set** up to isometry, namely HCP with optimized layer spacing. | [Orbit definition](proofs/HCP-Lean/LJ/Orbits.lean#L9-L15) · [theorem](proofs/HCP-Lean/LJ/Crystal.lean#L23-L34) · [expanded check](proofs/HCP-Lean/CheckStatement.lean) |
+| Every nonempty finite set of distinct points, without a prescribed separation or density | The supremum of $-E(X)/N$ with $N=\#X$ is strictly below **8.874620143434042**. This gives a uniform lower bound on energy per particle. | [Pair count](proofs/LJ-Stability-P9/LJ/Finite.lean) · [bound and boundedness](proofs/LJ-Stability-P9/LJ/Price9/Result.lean#L15-L53) |
 
-P9 的主要数学推导、形式化与写作由 ChatGPT（OpenAI Codex）完成。下方数值、证明包和检查记录均对应这一版。
+**Open question.** Let $e_*$ denote the optimized HCP energy per particle and $\mu$ the infimum over finite samples. The proposed bounds leave a gap of approximately 0.26355. The project does not establish $\mu=e_*$ or prove crystallization for arbitrary configurations. [Read the two arguments and their limits](review/MATHEMATICS.md).
 
-[五篇短稿合订本](notes/LJ-20261227-P9.pdf) · [图解详稿](papers/) · [电子证明索引](papers/Proof-index.md) · [复验方法](notes/README.md#复验)
+## How to check the work
 
-### 两个主要结果
+With Python 3.10 or later, from the repository root, run
 
-采用无截断势 $V(r)=r^{-12}-2r^{-6}$，对每个无序异点对计一次能量。记 $\mu$ 为所有三维非空有限点集的每粒子能量下确界，$e_*$ 为优化六方密堆积（HCP）的每粒子能量。
+```sh
+python3 verify.py quick
+```
 
-| 问题 | 本稿给出的结论 | 阅读路线 | 详稿 |
-| --- | --- | --- | --- |
-| 双基元周期点集中谁的能量最低？ | 在存在一个平移格使点集至多分成两个轨道的条件下，优化 HCP 是唯一极小构型，等号按欧氏等距分类。 | [3 页](papers/01-Route.pdf) | [54 页](papers/01-HCP.pdf) |
-| 任意有限点集的单位能量能有多低？ | P9 版给出统一的稳定性界，并证明自由单位能量的热力学极限。 | [3 页](papers/02-Route.pdf) | [54 页](papers/02-Stability.pdf) |
+This checks archive integrity, the expanded sources, selected arithmetic and existing reports. **It does not run Lean.** For a fresh build of the local proof modules using pinned external dependencies, see [Lean replay instructions](review/README.md). The two archives contain separate projects that both use the module name LJ.
 
-两篇合起来得到
+| Evidence | Scope |
+| --- | --- |
+| [Original Lean query log](notes/Checks/Replay.txt) | Recorded project output. The 79 axiom queries include intermediate results and equivalent statements. |
+| [Arithmetic](review/evidence/arithmetic.log) · [HCP reconstruction](review/evidence/hcp.log) · [Stability reconstruction](review/evidence/stability.log) | A subsequent AI-assisted rerun reproduced selected arithmetic and regenerated 362 and 269 source files under the supplied comparison rules. |
+| External assessment | Independent builds, mathematical review and prior-art checks are invited. No external endorsement is claimed. |
 
-$$
--8.874620143434042 < \mu \le e_* \le -8.61107045935.
-$$
+**Provenance.** The project initiator selected the problem, ran repeated trials and released the materials. The initiator reports using GPT-6.3. AI generated the mathematical derivations, manuscripts, proof code and computational certificates. The review materials were also prepared with AI. The released records do not establish a success rate. [Original public snapshot](https://github.com/YAY-YYY/lj-crystallization-results/tree/cab2cb1e646bb397e562fc37d7ee38560b54e005).
 
-**一般三维自由结晶问题仍未解决。** 要得到 $\mu=e_*$，还须证明反向不等式。周期点集的唯一性结论也不能直接推广到任意无限基态。
+## Reading and review
 
-### 证明与复核
+- **HCP** · [3-page guide](papers/01-Route.pdf) · [Chinese manuscript](papers/01-HCP.pdf) · [original archive](papers/Proofs/HCP-Lean-Source.zip)
+- **Stability** · [3-page guide](papers/02-Route.pdf) · [Chinese manuscript](papers/02-Stability.pdf) · [original archive](papers/Proofs/LJ-Stability-P9.zip)
+- [Proof index](papers/Proof-index.md) · [Five short notes](notes/README.md) · [Chinese illustrated introduction](https://www.bilibili.com/opus/1286758135905648707)
+- [Later work, 28 December](results-20261228/README.md) covers vacancies, insertion and local matching. The three later manuscripts have separate checks and are **not formalized in Lean**.
 
-- [五篇短稿](notes/) 还讨论四环标签错配、三角层远层估计和条件结晶。后两项依赖的假设见各篇说明。
-- [双基元证明包](papers/Proofs/HCP-Lean-Source.zip) 和 [P9 稳定性证明包](papers/Proofs/LJ-Stability-P9.zip) 包含 Lean 源码、证明导读和数字证书。[TeX 源文件与插图](papers/Source/) 可用于核对详稿。
-- 在仓库根目录运行 `python -X utf8 -B papers/run_checks.py` 可复算选定算术步骤。五个入口的 [Lean 核查记录](notes/Checks/Replay.txt) 包含 79 项公理依赖查询，其中含中间引理和同一定理的不同表述。
-
-以上两项采用 2026 年 12 月 27 日 P9 固定版本，供独立检验与讨论。形式化检查只覆盖相应 Lean 声明，纸面推导与声明间的对应仍需审阅。此处标注 AI 的实际贡献，不代表 OpenAI 对研究结论的审定或背书。
+A useful review can be as small as identifying one missing hypothesis, a related theorem, or the first unsuccessful command. Please include the commit and name the claim you checked.
