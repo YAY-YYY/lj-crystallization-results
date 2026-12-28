@@ -1,0 +1,94 @@
+import LJ.C7.Grid
+import LJ.Q.Ledger
+
+set_option maxRecDepth 32768
+set_option maxHeartbeats 8000000
+set_option Elab.async false
+namespace LJ.C7
+open LJ.Tri LJ.Pack
+open LJ.Edge LJ.Edge.Tensor
+theorem z3_18_18_l : Q.admits grid (3,18,18) (⟨840,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_18_rb : Bill := [⟨⟨1767138117,1767138117,1767138117,1767138117,200007905069,200007905069,200007905069,200007905069⟩,⟨159696400220,2695660203,2695660203,-86709551364,166235612562,10864502318,10864502318,-79394304066⟩⟩,⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨2915194149965,2314036768596,2314036768596,2730833718001,2783028131400,2206412146814,2206412146814,2610354391758⟩⟩]
+theorem z3_18_18_r : Q.admits grid (3,18,18) (⟨840,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_18_18_rb = true := by decide +kernel
+theorem z3_18_19_l : Q.admits grid (3,18,19) (⟨841,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_19_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨2852897120750,3566141803436,1175399599400,2505215052963,2782229946809,3531363263066,1096246720095,2439169186153⟩⟩]
+theorem z3_18_19_r : Q.admits grid (3,18,19) (⟨842,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_18_19_rb = true := by decide +kernel
+theorem z3_18_20_l : Q.admits grid (3,18,20) (⟨843,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_20_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨3582410414707,3704548349064,2486538550856,3051201385667,3546697028673,3706396403271,2418668874724,3004230223636⟩⟩]
+theorem z3_18_20_r : Q.admits grid (3,18,20) (⟨843,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_18_20_rb = true := by decide +kernel
+theorem z3_18_21_l : Q.admits grid (3,18,21) (⟨845,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_21_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨3704548349064,3334955767597,3051201385667,3338439084927,3706396403271,3409241094347,3004230223636,3338373526738⟩⟩]
+theorem z3_18_21_r : Q.admits grid (3,18,21) (⟨845,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_18_21_rb = true := by decide +kernel
+theorem z3_18_22_l : Q.admits grid (3,18,22) (⟨847,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_22_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨3308694740651,1132979992988,3321170655465,2347638259874,3378610741477,1382200461662,3321005156415,2476153366062⟩⟩]
+theorem z3_18_22_r : Q.admits grid (3,18,22) (⟨847,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_18_22_rb = true := by decide +kernel
+theorem z3_18_23_l : Q.admits grid (3,18,23) (⟨850,29⟩ : Cfg) (chop cube 2 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_23_rb : Bill := [⟨⟨128116,8378810,128116,8378810,128116,8378810,128116,8378810⟩,⟨2208433966837,4251107515659,-3823077478827,-1495326457028,1735263473806,3847802590455,-4342118495256,-1968929960957⟩⟩,⟨⟨57386,3753065,57386,3753065,57386,3753065,57386,3753065⟩,⟨4135693599604,4092740842511,1334145608292,1795798257979,5074880817107,5155594594956,2192139058091,2734219018427⟩⟩,⟨⟨760131191,49712579942,760131191,49712579942,760131191,49712579942,760131191,49712579942⟩,⟨8630453612800,9486906295301,6969762877694,8081389523056,7812281232513,8731270858476,6110531612215,7262829553017⟩⟩,⟨⟨479033029,31328760131,479033029,31328760131,479033029,31328760131,479033029,31328760131⟩,⟨4488852816377,3795383826243,5107681309907,4746027878088,4887621707734,4275472655487,5453059264505,5144292766967⟩⟩]
+theorem z3_18_23_r : Q.admits grid (3,18,23) (⟨851,29⟩ : Cfg) (chop cube 2 Cell.right) 0 1 z3_18_23_rb = true := by decide +kernel
+def z3_18_24_lllb : Bill := [⟨⟨8378810,2623801,8378810,1208956,8378810,2074508,8378810,659663⟩,⟨3946282784156,5218223473520,-633884820205,1220705508274,3647950123300,5106045039417,-990068135625,1059029503153⟩⟩,⟨⟨3753065,1175262,3753065,541519,3753065,929221,3753065,295478⟩,⟨4115669896553,3816280631455,1992416663004,2166234189845,5125590948909,4928789598743,2885154700234,3178480253333⟩⟩,⟨⟨49712579942,26722192084,49712579942,21070098422,49712579942,24527849839,49712579942,18875756176⟩,⟨9440814108093,10015273068964,8101174903724,9104214482793,8720195818665,9418411820763,7318976226062,8454664467924⟩⟩,⟨⟨31328760131,9819078845,31328760131,4531010891,31328760131,7766064227,31328760131,2477996273⟩,⟨3791171094311,3011459345331,4748447170767,4162990726122,4274530896417,3512975195529,5149098027207,4593740014684⟩⟩]
+theorem z3_18_24_lll : Q.admits grid (3,18,24) (⟨1097,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.left) 2 Cell.left) 2 Cell.left) 0 1 z3_18_24_lllb = true := by decide +kernel
+def z3_18_24_llrb : Bill := [⟨⟨21376807834,10110909348,18607132358,4571558396,20301522061,7960337802,17531846585,2420986850⟩,⟨10070636411532,10520996198928,9125262312909,9986250842887,9453518245811,10022772778139,8454678959158,9444556676787⟩⟩,⟨⟨17099671,6939331,14601793,1943574,16129907,4999802,13632028,4045⟩,⟨3014797894297,2044070267850,4163580070902,3349889579773,3515223493428,2551995364052,4593466224880,3800461426738⟩⟩]
+theorem z3_18_24_llr : Q.admits grid (3,18,24) (⟨1101,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.left) 2 Cell.left) 2 Cell.right) 0 1 z3_18_24_llrb = true := by decide +kernel
+theorem z3_18_24_lr : Q.admits grid (3,18,24) (⟨1085,22⟩ : Cfg) (chop (chop cube 2 Cell.left) 2 Cell.right) 0 1 [] = true := by decide +kernel
+theorem z3_18_24_rll : Q.admits grid (3,18,24) (⟨1110,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_18_24_rlrll : Q.admits grid (3,18,24) (⟨1154,22⟩ : Cfg) (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.left) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_18_24_rlrlrl : Q.admits grid (3,18,24) (⟨1176,22⟩ : Cfg) (chop (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.left) 2 Cell.right) 1 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_18_24_rlrlrrl : Q.admits grid (3,18,24) (⟨1197,22⟩ : Cfg) (chop (chop (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.left) 2 Cell.right) 1 Cell.right) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_18_24_rlrlrrrl : Q.admits grid (3,18,24) (⟨1218,22⟩ : Cfg) (chop (chop (chop (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.left) 2 Cell.right) 1 Cell.right) 2 Cell.right) 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_24_rlrlrrrrb : Bill := [⟨⟨21199494,45290840,51903013,77329295,45039874,70167758,75743393,102206213⟩,⟨25002549389248,27185303275082,24287516006057,26591219378580,23480610064120,25757277669030,22765576680928,25163193772529⟩⟩,⟨⟨1200328114,1216225584,1220588845,1237367216,1216059975,1232641440,1236320707,1253783072⟩,⟨11270479516038,11094618457812,11454051455633,11301295551745,11079121668815,10914611823597,11265787595264,11125586466142⟩⟩]
+theorem z3_18_24_rlrlrrrr : Q.admits grid (3,18,24) (⟨1218,22⟩ : Cfg) (chop (chop (chop (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.left) 2 Cell.right) 1 Cell.right) 2 Cell.right) 0 Cell.right) 0 1 z3_18_24_rlrlrrrrb = true := by decide +kernel
+theorem z3_18_24_rlrrl : Q.admits grid (3,18,24) (⟨1154,22⟩ : Cfg) (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.right) 2 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_18_24_rlrrrlb : Bill := [⟨⟨3672891,52452377,33041474,84490832,49280573,102206213,78649157,134244668⟩,⟨23599665677739,28019244984632,22763682807857,27425161088130,20367959589327,25163193772529,19531976719444,24569109876028⟩⟩,⟨⟨1188762606,1220951360,1208142435,1242092993,1218858341,1253783072,1238238171,1274924704⟩,⟨11725055137061,11451863476964,11857863947356,11631049398749,11344914980984,11125510018849,11481868336436,11313120421822⟩⟩]
+theorem z3_18_24_rlrrrl : Q.admits grid (3,18,24) (⟨1176,22⟩ : Cfg) (chop (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.right) 2 Cell.right) 1 Cell.left) 0 1 z3_18_24_rlrrrlb = true := by decide +kernel
+theorem z3_18_24_rlrrrr : Q.admits grid (3,18,24) (⟨1177,22⟩ : Cfg) (chop (chop (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.left) 2 Cell.right) 1 Cell.right) 2 Cell.right) 1 Cell.right) 0 1 [] = true := by decide +kernel
+def z3_18_24_rrlb : Bill := [⟨⟨1087807279,793696398,653971472,287554623,919376907,597194297,485541100,91052523⟩,⟨11026713131211,9353949253530,11793535906577,10373306599331,10679092558146,9036814847815,11479199629780,10149735453223⟩⟩]
+theorem z3_18_24_rrl : Q.admits grid (3,18,24) (⟨1115,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.right) 2 Cell.right) 2 Cell.left) 0 1 z3_18_24_rrlb = true := by decide +kernel
+theorem z3_18_24_rrr : Q.admits grid (3,18,24) (⟨1117,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.right) 2 Cell.right) 2 Cell.right) 0 1 [] = true := by decide +kernel
+theorem z3_19_19_ : Q.admits grid (3,19,19) (⟨815,29⟩ : Cfg) cube 0 1 [] = true := by decide +kernel
+theorem z3_19_20_ : Q.admits grid (3,19,20) (⟨816,29⟩ : Cfg) cube 0 1 [] = true := by decide +kernel
+theorem z3_19_21_ : Q.admits grid (3,19,21) (⟨818,29⟩ : Cfg) cube 0 1 [] = true := by decide +kernel
+theorem z3_19_22_l : Q.admits grid (3,19,22) (⟨848,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_19_22_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨3298661533526,2357309591589,2582174419003,2611880753993,3298451157849,2481635750841,2543211628342,2659468980257⟩⟩]
+theorem z3_19_22_r : Q.admits grid (3,19,22) (⟨848,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_19_22_rb = true := by decide +kernel
+theorem z3_19_23_l : Q.admits grid (3,19,23) (⟨851,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_19_23_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨2356784042644,-862077439998,2611768552866,598316690236,2481502912515,-516833428830,2659509961554,813612062660⟩⟩]
+theorem z3_19_23_r : Q.admits grid (3,19,23) (⟨852,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_19_23_rb = true := by decide +kernel
+def z3_19_24_lllb : Bill := [⟨⟨46145163302,20589434660,46145163302,15992256639,46145163302,18566676331,46145163302,13969498310⟩,⟨8101884123988,9099070261356,6450437479925,7879444871335,7323227381436,8454877605997,5639586608348,7208637110475⟩⟩,⟨⟨175785055,36218132,175785055,11111668,175785055,25171288,175785055,64824⟩,⟨4748952136452,4162184112603,5076144026928,4725855432128,5151028950445,4593063895152,5434600702220,5120674149239⟩⟩]
+theorem z3_19_24_lll : Q.admits grid (3,19,24) (⟨1099,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.left) 2 Cell.left) 2 Cell.left) 0 1 z3_19_24_lllb = true := by decide +kernel
+def z3_19_24_llrlb : Bill := [⟨⟨18700024631,11473551910,16100108031,7573677011,17556061327,9757606954,14956144727,5857732055⟩,⟨9114818786264,9560974549938,7870880141377,8524715914851,8457035179981,8968621482672,7186222877930,7908523478207⟩⟩,⟨⟨15416690,6751223,12299057,2074773,14044931,4693585,10927298,17135⟩,⟨4163116735252,3786365711840,4725889089425,4451805341245,4593152024086,4226865459176,5119977959123,4860417357099⟩⟩]
+theorem z3_19_24_llrl : Q.admits grid (3,19,24) (⟨1123,22⟩ : Cfg) (chop (chop (chop (chop cube 2 Cell.left) 2 Cell.left) 2 Cell.right) 2 Cell.left) 0 1 z3_19_24_llrlb = true := by decide +kernel
+theorem z3_19_24_llrr : Q.admits grid (3,19,24) (⟨1125,22⟩ : Cfg) (chop (chop (chop (chop cube 2 Cell.left) 2 Cell.left) 2 Cell.right) 2 Cell.right) 0 1 [] = true := by decide +kernel
+theorem z3_19_24_lr : Q.admits grid (3,19,24) (⟨1087,22⟩ : Cfg) (chop (chop cube 2 Cell.left) 2 Cell.right) 0 1 [] = true := by decide +kernel
+theorem z3_19_24_rl : Q.admits grid (3,19,24) (⟨1093,22⟩ : Cfg) (chop (chop cube 2 Cell.right) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_19_24_rrl : Q.admits grid (3,19,24) (⟨1117,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.right) 2 Cell.right) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_19_24_rrr : Q.admits grid (3,19,24) (⟨1119,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.right) 2 Cell.right) 2 Cell.right) 0 1 [] = true := by decide +kernel
+theorem z3_20_20_l : Q.admits grid (3,20,20) (⟨845,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_20_20_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨2197737568606,1815845126559,1815845126559,1764154842410,2102641890941,1729142578724,1729142578724,1673889365397⟩⟩]
+theorem z3_20_20_r : Q.admits grid (3,20,20) (⟨845,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_20_20_rb = true := by decide +kernel
+theorem z3_20_21_l : Q.admits grid (3,20,21) (⟨846,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_20_21_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨1979776401668,2072322120634,1233943576953,1687367628256,1913863589890,2031139814113,1165319704349,1630356542007⟩⟩]
+theorem z3_20_21_r : Q.admits grid (3,20,21) (⟨846,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_20_21_rb = true := by decide +kernel
+theorem z3_20_22_l : Q.admits grid (3,20,22) (⟨848,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_20_22_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨2547589850171,2576434781590,1772890344091,2371984673472,2512279612651,2619290412121,1723943169581,2379803801282⟩⟩]
+theorem z3_20_22_r : Q.admits grid (3,20,22) (⟨849,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_20_22_rb = true := by decide +kernel
+theorem z3_20_23_l : Q.admits grid (3,20,23) (⟨851,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_20_23_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨2611768552866,598316690236,2376705338826,1119762498797,2659509961554,813612062660,2385530652464,1265170457696⟩⟩]
+theorem z3_20_23_r : Q.admits grid (3,20,23) (⟨852,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_20_23_rb = true := by decide +kernel
+theorem z3_20_24_ll : Q.admits grid (3,20,24) (⟨1081,22⟩ : Cfg) (chop (chop cube 2 Cell.left) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_20_24_lr : Q.admits grid (3,20,24) (⟨1088,22⟩ : Cfg) (chop (chop cube 2 Cell.left) 2 Cell.right) 0 1 [] = true := by decide +kernel
+theorem z3_20_24_rl : Q.admits grid (3,20,24) (⟨1094,22⟩ : Cfg) (chop (chop cube 2 Cell.right) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_20_24_rrl : Q.admits grid (3,20,24) (⟨1118,22⟩ : Cfg) (chop (chop (chop cube 2 Cell.right) 2 Cell.right) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_20_24_rrrl : Q.admits grid (3,20,24) (⟨1141,22⟩ : Cfg) (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.right) 2 Cell.right) 2 Cell.left) 0 1 [] = true := by decide +kernel
+theorem z3_20_24_rrrr : Q.admits grid (3,20,24) (⟨1142,22⟩ : Cfg) (chop (chop (chop (chop cube 2 Cell.right) 2 Cell.right) 2 Cell.right) 2 Cell.right) 0 1 [] = true := by decide +kernel
+theorem z3_21_21_l : Q.admits grid (3,21,21) (⟨847,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_21_21_rb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨1667530116042,1067026892326,1067026892326,1015934818297,1593636634159,1005605975203,1005605975203,947166084534⟩⟩]
+theorem z3_21_21_r : Q.admits grid (3,21,21) (⟨847,29⟩ : Cfg) (chop cube 0 Cell.right) 0 1 z3_21_21_rb = true := by decide +kernel
+theorem z3_21_22_l : Q.admits grid (3,21,22) (⟨849,29⟩ : Cfg) (chop cube 0 Cell.left) 0 1 [] = true := by decide +kernel
+def z3_21_22_rllb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨1768447856533,2271374600835,1033771316319,1739259575392,1718606884768,2244129703941,978912240728,1699623986967⟩⟩]
+theorem z3_21_22_rll : Q.admits grid (3,21,22) (⟨904,29⟩ : Cfg) (chop (chop (chop cube 0 Cell.right) 2 Cell.left) 1 Cell.left) 0 1 z3_21_22_rllb = true := by decide +kernel
+def z3_21_22_rlrb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨1121355357070,298884651928,1015934818297,437129495256,1053793271783,249953108764,947166084534,378197569868⟩⟩]
+theorem z3_21_22_rlr : Q.admits grid (3,21,22) (⟨905,29⟩ : Cfg) (chop (chop (chop cube 0 Cell.right) 2 Cell.left) 1 Cell.right) 0 1 z3_21_22_rlrb = true := by decide +kernel
+def z3_21_22_rrb : Bill := [⟨⟨1762342662,1762342662,1762342662,1762342662,199465146815,199465146815,199465146815,199465146815⟩,⟨2272064620079,2379459296633,1068873151803,1582076531789,2244719341300,2387480239835,1020886536582,1554497574340⟩⟩]
+theorem z3_21_22_rr : Q.admits grid (3,21,22) (⟨878,29⟩ : Cfg) (chop (chop cube 0 Cell.right) 2 Cell.right) 0 1 z3_21_22_rrb = true := by decide +kernel
+theorem z3_21_23_ : Q.admits grid (3,21,23) (⟨824,29⟩ : Cfg) cube 0 1 [] = true := by decide +kernel
+end LJ.C7
